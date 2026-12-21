@@ -1,0 +1,12 @@
+# build output (distribute via GitHub Releases)
+GameCounting.exe
+bin/
+obj/
+
+# game art belongs to the game owners: loaded from the player's own Steam at runtime
+# (kept ignored until the Steam loader replaces the embedded copies)
+src/assets/art/icon-*.png
+src/assets/art/logo-*.png
+
+# dev-only: mockups and test scripts (not shipped)
+dev/

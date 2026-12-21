@@ -1,0 +1,21 @@
+<!-- Art for the window and the banner. Drawn for this program, not taken from the games. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="Mask"><DrawingImage.Drawing><DrawingGroup>
+      <GeometryDrawing Brush="#F6F8F6" Geometry="M50,129 C31,127 20,105 22,83 C10,62 8,30 25,3 C34,22 38,43 42,58 C47,55 53,55 58,58 C62,43 66,22 75,3 C92,30 90,62 78,83 C80,105 69,127 50,129 Z"><GeometryDrawing.Pen><Pen Brush="#071318" Thickness="3"/></GeometryDrawing.Pen></GeometryDrawing>
+      <GeometryDrawing Brush="#071318"><GeometryDrawing.Geometry><GeometryGroup>
+        <EllipseGeometry Center="37,93" RadiusX="7.5" RadiusY="14"><EllipseGeometry.Transform><RotateTransform Angle="14" CenterX="37" CenterY="93"/></EllipseGeometry.Transform></EllipseGeometry>
+        <EllipseGeometry Center="63,93" RadiusX="7.5" RadiusY="14"><EllipseGeometry.Transform><RotateTransform Angle="-14" CenterX="63" CenterY="93"/></EllipseGeometry.Transform></EllipseGeometry>
+      </GeometryGroup></GeometryDrawing.Geometry></GeometryDrawing>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+    <Geometry x:Key="Skull">F0 M12,2 C6.5,2 3,5.8 3,10.6 C3,13.6 4.4,15.6 6.5,17 V20.5 C6.5,21.3 7.2,22 8,22 H16 C16.8,22 17.5,21.3 17.5,20.5 V17 C19.6,15.6 21,13.6 21,10.6 C21,5.8 17.5,2 12,2 Z M8.5,8.6 A2.2,2.2 0 1 0 8.51,8.6 Z M15.5,8.6 A2.2,2.2 0 1 0 15.51,8.6 Z M12,14 L10.7,16.3 H13.3 Z</Geometry>
+    <Geometry x:Key="FilHalf">M95,11 C80,1 64,2 52,11 C46,16 38,14 39,8 C40,3 47,4 46,9 M52,11 C40,20 22,16 6,11 M78,6 C75,13 68,16 62,14</Geometry>
+    <!-- The heart of Undertale in dots, whole and cracked in the middle -->
+    <Geometry x:Key="Heart">F1 M4,0 L5,0 L5,1 L6,1 L6,2 L7,2 L7,4 L9,4 L9,2 L10,2 L10,1 L11,1 L11,0 L14,0 L14,1 L15,1 L15,2 L16,2 L16,10 L14,10 L14,12 L12,12 L12,14 L10,14 L10,16 L6,16 L6,14 L4,14 L4,12 L2,12 L2,10 L0,10 L0,2 L1,2 L1,1 L2,1 L2,0 Z</Geometry>
+    <Geometry x:Key="Crack">F1 M4,0 L5,0 L5,1 L6,1 L6,2 L7,2 L7,4 L9,4 L9,5 L8,5 L8,6 L7,6 L7,8 L8,8 L8,9 L9,9 L9,10 L8,10 L8,11 L7,11 L7,12 L8,12 L8,16 L6,16 L6,14 L4,14 L4,12 L2,12 L2,10 L0,10 L0,2 L1,2 L1,1 L2,1 L2,0 Z M17,5 L17,10 L15,10 L15,12 L13,12 L13,14 L11,14 L11,16 L9,16 L9,12 L8,12 L8,11 L9,11 L9,10 L10,10 L10,9 L9,9 L9,8 L8,8 L8,6 L9,6 L9,5 L10,5 L10,2 L11,2 L11,1 L12,1 L12,0 L15,0 L15,1 L16,1 L16,2 L17,2 Z</Geometry>
+    <!-- Elden Ring, "Grace light" by Art: a corner of the frame and a four-point star -->
+    <Geometry x:Key="GraceCorner">M0.7,14.7 V0.7 H14.7 M3,3 H8 V8 H3 Z</Geometry>
+    <Geometry x:Key="GraceStar">M10,0 Q11,9 20,10 Q11,11 10,20 Q9,11 0,10 Q9,9 10,0 Z</Geometry>
+    <!-- Elden Ring: a big ring with three small rings inside, drawn by us (Art's option 1) -->
+    <Geometry x:Key="GraceRing">M4,100 A96,96 0 1 1 196,100 A96,96 0 1 1 4,100 Z M60,70 A40,40 0 1 1 140,70 A40,40 0 1 1 60,70 Z M32,118 A40,40 0 1 1 112,118 A40,40 0 1 1 32,118 Z M88,118 A40,40 0 1 1 168,118 A40,40 0 1 1 88,118 Z</Geometry>
+    <LinearGradientBrush x:Key="GoldNum" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F4DE9A" Offset="0.2"/><GradientStop Color="#C99A45" Offset="0.7"/><GradientStop Color="#A57A30" Offset="0.9"/></LinearGradientBrush>
+</ResourceDictionary>
