@@ -1,12 +1,12 @@
 # CHANGELOG
 
-## วิธีนับเลขเวอร์ชัน (x.y.z)
+## How version numbers work (x.y.z)
 
-- **ตัวท้าย (z):** แก้บั๊ก หรือปรับนิดเดียวที่ใช้งานเหมือนเดิม เช่น ขยับตำแหน่ง เปลี่ยนคำ แก้สี
-- **ตัวกลาง (y):** มีของใหม่ที่ผู้ใช้ต้องรู้ถึงจะใช้ได้ เช่น แถบตั้งค่าใหม่ เกมใหม่ ตัวเลือกใหม่ (ตัวท้ายกลับเป็น 0)
-- **ตัวหน้า (x):** อยู่ที่ 0 ไปเรื่อยๆ แม้แจกบน GitHub แล้ว จะเป็น 1.0.0 เมื่อเจ้าของโปรเจคบอกว่าพร้อมเท่านั้น
-- ขยับครั้งเดียวต่อรอบที่ลงโปรแกรมจริง ถ้ารอบนั้นมีทั้งเล็กและใหญ่ ให้ยึดอันใหญ่สุด
-- เลขอยู่ที่ `AssemblyVersion` ใน `src/App.cs` (หน้า General โชว์ 3 ตัวแรก)
+- **Last number (z):** bug fixes or small tweaks that work the same way, such as moving something, changing a word or fixing a colour.
+- **Middle number (y):** something new users need to know about to use it, such as a new settings tab, a new game or a new option (the last number goes back to 0).
+- **First number (x):** stays at 0, even after release on GitHub. It becomes 1.0.0 only when the project owner says it is ready.
+- The number moves once per release. If a release has both small and big changes, the biggest one wins.
+- The number lives in `AssemblyVersion` in `src/App.cs` (the General tab shows the first three parts).
 
 ## 0.26.0
 - The program file is now GameCounting.exe (was DeathCount.exe) and its data lives in %APPDATA%\GameCounting. The first time it opens, it copies the old %APPDATA%\DeathCount folder over, so every count stays; the old folder is left as it was, as a backup
@@ -135,140 +135,123 @@
 - Sort button: label under the icon (A-Z / Z-A, 9-1 / 1-9, NEW / OLD)
 
 ## 0.20.0
-- ปุ่ม Sort กลับมามีไอคอนเรียงเดิม และมีสัญลักษณ์เล็กข้างๆ บอกว่ากำลังเรียงแบบไหน คลิกขวาที่ปุ่มเพื่อเลือกจากรายการได้
-- เพิ่มการเรียง `วันที่ออก เก่าไปใหม่` และเปลี่ยนชื่อเป็น `จำนวน มากไปน้อย / น้อยไปมาก`
-- แก้การชี้ที่เกมแล้วสีค้าง และเพิ่มกรอบกับพื้นจางๆ บอกแถวที่ชี้อยู่
-- ปุ่ม + ของเกมที่โหลดธีมแล้วแต่ยังไม่นับอะไร ขึ้นให้เห็นตลอด
-- โหลดธีมแล้วได้ระบบการนับที่มีให้ทันที (ตอนนี้ Death Count)
-- เมนู Counting เปิดเมื่อชี้ ไม่ต้องคลิก และปุ่มรีเซ็ตเป็นสีตัวอักษรปกติ
+- The Sort button has its sort icon back, with a small mark beside it showing the current order. Right-click the button to pick from a list
+- New order `Release date, old to new`, and the count orders are renamed `Count, high to low / low to high`
+- Fixed a game row staying highlighted after the mouse left it, and added a faint frame and fill to the row under the mouse
+- The + button of a game whose theme is downloaded but that counts nothing yet now always shows
+- Downloading a theme turns on the counting it supports right away (for now Death Count)
+- The Counting menu opens on hover, no click needed, and the reset buttons use the normal text colour
 
 ## 0.19.0
-- หน้าเลือกการนับเป็นการ์ดแบบ Iron Relic: Death Count, Playtime, Day Count
-- เปลี่ยนหน้าแบบเลื่อน: เข้าไปเลื่อนจากขวา กดย้อนกลับเลื่อนจากซ้าย (เอา animation เล็กๆ เดิมออกหมด)
-- กล่องอัปเดตตอนขึ้นมาใหม่: ลอยขึ้น มีแสงวิ่งผ่าน ไอคอนเด้ง
-- ปุ่ม Sort กดวนเปลี่ยนการเรียง ไอคอนเปลี่ยนตามแบบที่เลือก
-- เกมที่ไม่ได้ลง: ชี้แล้วทั้งแถวเป็นสีฟ้า บอก "คลิกเพื่อดาวน์โหลด" ตอนโหลดมี animation อย่างน้อย 0.1 วิ
-- DLC ไม่มีปุ่มโหลดของตัวเอง กดที่ DLC หรือเกมหลักก็โหลดทั้งเกมพร้อม DLC
+- The counting picker page uses Iron Relic style cards: Death Count, Playtime, Day Count
+- Pages slide: going in slides from the right, going back slides from the left (the old small animations are gone)
+- A new update box floats up, a light sweeps across it and the icon bounces
+- Clicking the Sort button cycles through the orders, and the icon changes with the order
+- Games not installed: on hover the whole row turns blue and says "Click to download"; downloading shows an animation of at least 0.1 s
+- DLCs have no download button of their own; clicking a DLC or its main game downloads the game with all its DLCs
 
 ## 0.18.1
-- เอาข้อความลอยด้านล่างของ Game Counter ออกทั้งระบบ (รอหาที่ใหม่ให้แต่ละข้อความ)
+- Removed the floating texts at the bottom of Game Counter everywhere (each one will get a new place later)
 
 ## 0.18.0
-- ชี้ที่เกมที่ยังไม่ได้ลง: ไอคอนดาวน์โหลดขึ้นจางๆ ซ้อนบนโลโก้เกมแทนปุ่ม
-- ปุ่มถังขยะบนแบนเนอร์ไม่ถามแล้ว แบนเนอร์จะยุบลงแล้วหายไป (ยอดเดิมยังเก็บไว้)
-- เพิ่มการเคลื่อนไหวเล็กๆ: เปลี่ยนหน้า, หน้าต่างถาม, ข้อความแจ้ง, กล่องอัปเดต
-- ปุ่มอัปเดตมีไอคอนทุกสถานะ: อัปเดต = ลูกศรลงถาด, กำลังโหลด = ลูกศรขยับลง, รีสตาร์ท = ลูกศรวนหมุน, ลองใหม่ = ลูกศรวนกลับ
+- Hovering a game that is not installed shows a faint download icon over the game logo instead of a button
+- The trash button on a banner no longer asks; the banner shrinks and disappears (the counts are kept)
+- Added small animations: page changes, question boxes, notices and the update box
+- The update button has an icon for every state: update = arrow into a tray, downloading = arrow moving down, restart = spinning round arrow, retry = round arrow turning back
 
 ## 0.17.1
-
-- หน้าต่างเลิกโหลด: เขียนคำใหม่ให้สั้นลง
-- ชี้เกมที่ยังไม่ได้ลงเครื่อง: ขึ้นปุ่ม Download ตรงช่องตัวเลข และรูปเกมสว่างขึ้น แทนช่องที่ทับทั้งแถว
-- กดโหลดแล้วเสร็จทันทีเมื่อโหลดครบ ไม่มีเวลาขั้นต่ำ
-- ปุ่มถังขยะบน banner และบนการ์ด ถามยืนยันก่อนเอาเกมออกจาก Death Count
+- The remove download box has new, shorter wording
+- Hovering a game that is not installed shows a Download button in the number slot and brightens the game picture, instead of a cover over the whole row
+- A download finishes as soon as it is complete, with no minimum time
+- The trash button on a banner and on a card asks before removing the game from Death Count
 
 ## 0.17.0
-
-- ปุ่ม Update ตอนกำลังอัปเดต: ไม่มีแถบแล้ว ตัวเลข % วิ่งอยู่ในปุ่มพร้อมไอคอนหมุน ครบ 100% แล้วปุ่มเป็นไอคอนรีสตาร์ทหมุน ข้างๆ เขียน Restarting…
-- คลิกขวาที่เกม เรียงเป็น Rename, Counting ›, Remove download (หรือ Delete game สำหรับเกมที่สร้างเอง) ปุ่มรีเซ็ตยอดวันนี้และรีเซ็ตทั้งหมดย้ายไปอยู่ท้ายกล่อง Counting (กดได้เมื่อมียอดให้รีเซ็ต)
-- Remove download มีช่องติ๊ก "ลบข้อมูลทั้งหมดของเกมนี้ด้วย" ติ๊กแล้วขึ้นคำเตือนสีแดง และปุ่มเปลี่ยนเป็น "ลบทั้งหมด" จะลบยอดตาย ยอดรายวัน การตั้งค่าการนับ และชื่อที่ตั้งเอง ของเกมนั้นรวม DLC แบบกู้คืนไม่ได้ ถ้าไม่ติ๊ก ยอดยังเก็บไว้เหมือนเดิม
+- While updating, the Update button has no bar: the % runs inside the button with a spinning icon; at 100% it shows a spinning restart icon with "Restarting…" beside it
+- Right-click on a game lists Rename, Counting ›, Remove download (or Delete game for games you made). Reset today and Reset all moved to the end of the Counting box (enabled when there is something to reset)
+- Remove download has a "Also delete all data of this game" tick box. Ticking it shows a red warning and the button becomes "Delete all", which removes the death count, daily counts, counting settings and custom name of the game and its DLCs, with no way back. Without the tick the counts are kept as before
 
 ## 0.16.4
-
-- กด Update แล้วโปรแกรมยังไม่ปิด กล่องอัปเดตขึ้น "Updating… %" พร้อมแถบเต็มกล่อง ครบ 100% แล้วขึ้น "Restarting…" จึงปิดและเปิดใหม่เอง (ขนาดกล่องเท่าเดิม)
-- หน้า OBS หยุดถามหาโปรแกรมเลยตอนที่ Browser Source ซ่อนอยู่ใน OBS (ไม่อยู่ในฉากที่แสดง) กลับมาแสดงเมื่อไรค่อยถามต่อ
+- After clicking Update the program stays open; the update box shows "Updating… %" with a bar across the box, then "Restarting…" at 100%, and only then closes and opens again by itself (the box keeps its size)
+- The OBS page stops asking the program for data while its Browser Source is hidden in OBS (not in the scene on air), and starts again when it shows
 
 ## 0.16.3
-
-- ช่อง Download เต็มแถว (Available games) กลับมาเป็นแบบแรก คำอยู่ตรงกลาง ตัวใหญ่ขึ้น แต่โปร่งพอให้เห็นชื่อเกมข้างใต้
-- หน้า OBS วาดใหม่เฉพาะตอนตัวเลขหรือการตั้งค่าเปลี่ยน (เดิมวาดใหม่ทั้งหน้า 4 ครั้งต่อวินาทีตลอดเวลา) และตอนปิดโปรแกรมจะถามแค่ทุก 3 วินาที ช่วยลด CPU/RAM ใน OBS
+- The full-row Download cover (Available games) is back to the first style: the word is centred and bigger, but see-through enough to read the game name under it
+- The OBS page redraws only when the number or settings change (it used to redraw the whole page 4 times a second all the time), and while the program is closed it asks only every 3 seconds, which lowers CPU and RAM use in OBS
 
 ## 0.16.2
-
-- เกมที่อยู่บนเครื่องแต่ยังไม่โหลด กลับมาใช้ปุ่มโหลด ⬇ ในช่องป้าย (ชี้แล้วสว่างขึ้น) ชื่อเกมสว่างกว่าเดิม และเขียน "Not downloaded" สีฟ้าอ่อน แต่ยังเบากว่าเกมที่โหลดแล้ว
-- ช่อง Download เต็มแถว (เฉพาะเกมใน Available games) เป็นแบบโปร่ง เห็นเกมข้างใต้ คำว่า Download อยู่ทางขวา
+- Games on the computer whose theme is not downloaded get the ⬇ download button back in the badge slot (brighter on hover); the game name is brighter than before and says "Not downloaded" in light blue, still dimmer than downloaded games
+- The full-row Download cover (only for games in Available games) is see-through, so the game shows under it, with the word Download on the right
 
 ## 0.16.1
-
-- กลุ่ม "Not on this computer" เปลี่ยนชื่อเป็น "Available games"
-- กล่องอัปเดต: "Update ready" เป็น "New version released" ปุ่ม Restart เป็น Update (กล่องกว้างขึ้นให้พอดีคำ)
-- เลิกใช้กล่อง ⬇ ในแถว: เอาเมาส์ชี้เกมที่ยังไม่โหลด ทั้งแถวกลายเป็นช่อง "Download" กดแล้วแถบโหลดวิ่งเต็มแถว
-- เกมที่อยู่บนเครื่องแต่ยังไม่โหลด เป็นสีจางและเขียนว่า "Not downloaded"
-- หน้าเพิ่มเกมใช้แบบเดียวกัน
+- The "Not on this computer" group is renamed "Available games"
+- Update box: "Update ready" is now "New version released" and the Restart button is now Update (the box is wider to fit the word)
+- No more ⬇ box in the row: hovering a game that is not downloaded turns the whole row into a "Download" slot, and clicking it runs a download bar across the row
+- Games on the computer whose theme is not downloaded are dimmed and say "Not downloaded"
+- The add game page works the same way
 
 ## 0.16.0
-
-- ทุกเกมในตัวต้องกดโหลดธีมก่อนใช้ (รวมเกมที่เคยนับแล้ว) ยอดนับเดิมยังอยู่ครบ
-- ช่องป้ายของเกมที่ยังไม่โหลดเป็นกล่อง ⬇ คลิกแล้วมีแอนิเมชันโหลด (ตอนนี้จำลอง 1.5 วิ จนกว่าจะมี repo บน GitHub)
-- คลิกขวาเกมที่ยังไม่โหลด ขึ้นแค่ "ดาวน์โหลด"
-- คลิกขวาเกมที่โหลดแล้ว (และแบนเนอร์) มี "เลิกโหลด" สีแดงท้ายเมนู มีถามยืนยัน ยอดนับไม่หาย
-- เกมที่ยังไม่โหลดไม่ขึ้นหน้า Death Count และไม่นับอัตโนมัติ
-- เปลี่ยนคำ: กลุ่ม "ไม่อยู่บนเครื่อง" และ "ไม่ได้ลงเกมในเครื่อง" กันสับสนกับคำว่าโหลด
-- เกมที่สร้างเองไม่ต้องโหลด
+- Every built-in game needs its theme downloaded before use (including games already counted); existing counts stay
+- The badge slot of a game that is not downloaded is a ⬇ box; clicking it plays a download animation (pretend 1.5 s for now, until there is a GitHub repo)
+- Right-click on a game that is not downloaded shows only "Download"
+- Right-click on a downloaded game (and on banners) has a red "Remove download" at the end of the menu, with a confirmation; counts are kept
+- Games that are not downloaded do not show on the Death Count page and are not counted automatically
+- Renamed the groups "Not on this computer" and "Game not installed" so they are not confused with downloading
+- Games you make do not need a download
 
 ## 0.15.1
-
-- คลิกขวาที่ส่วนอื่นของแถวเกม กลับมามีแถว "ระบบการนับ" (ชี้ค้างแล้วกล่องเปิด) เหมือนเดิม; คลิกขวาที่ป้ายจำนวนยังขึ้นแค่กล่องระบบการนับ
-- ไอคอนถังขยะในกล่องระบบการนับ ขึ้นตลอด ไม่ต้องเอาเมาส์ชี้
+- Right-click on the rest of a game row has the "Counting" row again (hover to open its box), as before; right-click on the count badge still opens only the Counting box
+- The trash icon in the Counting box always shows, no hover needed
 
 ## 0.15.0
-
-- รายการเกมฝั่งซ้าย (และหน้าเพิ่มเกม) แบ่งเป็น "อยู่บนเครื่อง" (เกมที่ลงไว้ + เกมที่สร้างเอง) กับ "ยังไม่ได้โหลด" แทนการแบ่งตามเกมที่รองรับ
-- ปุ่มเอาระบบการนับออก (ในกล่องระบบการนับ และบนแบนเนอร์หน้าแรก) เปลี่ยนจาก × เป็นไอคอนถังขยะ
-- คลิกขวาที่ป้ายจำนวน (หรือช่อง + ของเกมที่ยังไม่นับ) = เปิดแค่กล่องระบบการนับ; คลิกขวาที่ส่วนอื่นของแถว = เมนูปกติ (ไม่มีแถวระบบการนับ); แบนเนอร์หน้าแรกยังมีแถวระบบการนับเหมือนเดิม
+- The game list on the left (and the add game page) is split into "On this computer" (installed games and games you made) and "Not downloaded", instead of by supported games
+- The button to remove a counting (in the Counting box and on the first page banners) is a trash icon instead of ×
+- Right-click on the count badge (or the + slot of a game that counts nothing) opens only the Counting box; right-click on the rest of the row opens the normal menu (without the Counting row); first page banners keep the Counting row
 
 ## 0.14.0
-
-- คลิกขวาที่เกม: มีแถว "ระบบการนับ" อยู่บนสุด เอาเมาส์ชี้ค้างแล้วกล่องระบบการนับจะเปิดออกทางขวา เหมือนเมนูย่อย (กดหรือกดลูกศรขวาก็เปิดได้) ชี้แถวอื่นแล้วกล่องปิด
-- Time / Day ในกล่องระบบการนับ เป็นช่องเส้นประเขียนว่า "เร็วๆ นี้"
-- สีในเมนูคลิกขวา: รีเซ็ตยอดวันนี้ = สีเหลืองอำพัน, รีเซ็ตยอดทั้งหมด = สีแดงอ่อน, ลบเกม = สีแดง
-- หน้าแรกชื่อแถบเป็น "Game Counter" (หน้า Death Count ยังเป็น Death Count)
-- แบบแนวตั้งในหน้าแรก กล่อง 3 กล่องขยายเต็มพื้นที่ลงมาถึงเลขเวอร์ชัน
-- ทดสอบอัปเดต (ชั่วคราว): ขึ้น "มีอัปเดตพร้อมแล้ว" ทุกครั้งที่เปิดโปรแกรม หลังรีสตาร์ตแล้วขึ้นว่าอัปเดตเสร็จ 8 วินาที แล้วมีอัปเดตถัดไปขึ้นมาอีก กดลองได้เรื่อยๆ
+- Right-click on a game: a "Counting" row at the top; hovering it opens the Counting box to the right, like a submenu (clicking or the right arrow key also opens it); hovering another row closes it
+- Time / Day in the Counting box are dashed slots that say "Coming soon"
+- Right-click menu colours: Reset today = amber, Reset all = light red, Delete game = red
+- The first page title is "Game Counter" (the Death Count page is still Death Count)
+- In the vertical layout of the first page, the 3 boxes stretch down to the version number
+- Update test (temporary): "Update ready" shows every time the program opens; after a restart it says the update is done for 8 seconds, then the next update shows, so it can be tried again and again
 
 ## 0.13.0
-
-- คลิกขวาที่เกม: ระบบการนับย้ายไปอยู่ในกล่องข้างขวาของเมนู เป็นป้ายจริงพร้อมยอดจริง (Death) ถ้ายังไม่มีเป็นกล่อง + เส้นประ กดแล้วโหลดตรงนั้นเลย มีแถบโหลดกับวงหมุนในกล่อง ไม่มีข้อความลอย
-- เอาออกได้จากกล่องเดียวกัน (ปุ่ม × ข้างป้าย) ยอดเดิมยังเก็บไว้
-- เอาเกมออกจาก Death Count ได้จากแบนเนอร์ในหน้า Death Count (× มุมขวาบน) และจาก Card (ปุ่มถังขยะมุมขวาล่าง) ทั้งสองขึ้นตอนเอาเมาส์ชี้ แบนเนอร์ที่แยกออกไป (OBS/บนจอ) ไม่เปลี่ยน
-- Time / Day ยังเป็นกล่อง + จางๆ กดไม่ได้ (เร็วๆ นี้)
+- Right-click on a game: the counting kinds moved to a box beside the menu, as real badges with real counts (Death); missing ones are dashed + boxes that download right there, with a progress bar and spinner in the box and no floating text
+- Remove a counting from the same box (× beside the badge); the counts are kept
+- Remove a game from Death Count from its banner on the Death Count page (× at the top right) or from its card (trash button at the bottom right); both show on hover. Banners shown elsewhere (OBS / on screen) do not change
+- Time / Day are still faint + boxes that cannot be clicked (coming soon)
 
 ## 0.12.0
-
-- ปุ่ม + ของเกมที่ยังไม่นับ เป็นกล่องจางเส้นประ ขนาดเท่ากล่องตัวเลขจริง
-- คลิกขวาที่เกม มีระบบการนับอยู่บนสุด (✓ คือใช้อยู่) กด Death Count ที่มี ✓ เพื่อเอาเกมออก ยอดเดิมยังเก็บไว้ เพิ่มกลับมาก็ได้ยอดเดิม
-- หน้าแรกเป็นกล่องสี่เหลี่ยม 3 กล่อง เลือกแนวนอนหรือแนวตั้งได้ที่ ตั้งค่า > General > การจัดหน้าระบบการนับ
-- ปุ่มอัปเดต (ชั่วคราว ไว้ลองระบบ ยังไม่โหลดจริง) อยู่ข้างเลขเวอร์ชันมุมขวาล่าง: มีอัปเดตพร้อมแล้ว / อัปเดตไม่สำเร็จ / อัปเดตแล้ว เลือกสถานะได้ที่ ตั้งค่า > General > ทดสอบอัปเดต
+- The + button of a game that counts nothing is a faint dashed box the same size as a real number box
+- Right-click on a game lists the counting kinds at the top (✓ means in use); click a Death Count with ✓ to remove the game, the counts are kept and come back if you add it again
+- The first page has 3 square boxes, laid out across or down, set in Settings > General > Counting layout
+- An update button (temporary, for trying the system, no real download yet) next to the version number at the bottom right: update ready / update failed / updated, picked in Settings > General > Update test
 
 ## 0.11.0
-
-- หน้าแรกฝั่งขวาเป็น "เลือกสิ่งที่จะนับ": Death Count (บอกจำนวนเกม), Time และ Day (เร็วๆ นี้) เลขเวอร์ชันอยู่มุมขวาล่าง
-- หน้า Death Count โชว์แบนเนอร์เฉพาะเกมที่นับตาย และมีช่อง "+ เพิ่มเกม" ท้ายรายการ กดแล้วเลือกเกมจากรายการ (ค้นหาได้ เกมที่เพิ่มแล้วจะจางพร้อม ✓)
-- รายการเกมฝั่งซ้าย: เกมที่ยังไม่นับจะไม่มีกล่องตัวเลข เอาเมาส์ชี้แล้วมีปุ่ม + กดแล้วเลือก Death Count ได้ทันที (Time / Day ยังกดไม่ได้)
-- ย้อนกลับ: หน้าเกม → หน้า Death Count → หน้าแรก (ปุ่มกลับหรือ Esc)
-- ข้อมูลเดิม: เกมที่เคยนับ, เกมที่สร้างเอง และเกมที่เลือกอยู่ ถูกใส่ใน Death Count ให้อัตโนมัติ ยอดไม่เปลี่ยน
+- The right side of the first page is "Choose what to count": Death Count (shows the number of games), Time and Day (coming soon), with the version number at the bottom right
+- The Death Count page shows banners only for games that count deaths, with a "+ Add game" slot at the end; click it to pick a game from a list (searchable; games already added are dimmed with ✓)
+- Game list on the left: games that count nothing have no number box; on hover a + button shows, click it to pick Death Count right away (Time / Day not yet)
+- Going back: game page → Death Count page → first page (back button or Esc)
+- Existing data: games already counted, games you made and the chosen game are added to Death Count automatically; counts do not change
 
 ## 0.10.1
-
-- ตอนเปิดทิ้งไว้แทบไม่กิน CPU (จากประมาณ 3–4.6% ของ 1 คอร์ เหลือ 0%) ไม่มีการเช็กเกมทุกวินาทีแล้ว Windows จะบอกเองเมื่อหน้าต่างเกมขึ้นมาข้างหน้า
-- แก้บั๊ก: Numpad + / − และ F9 ไม่แย่งปุ่มจากโปรแกรมอื่นแล้ว ปุ่มที่ไม่มี Ctrl/Alt จะนับเฉพาะตอนหน้าต่างเกมอยู่ข้างหน้า ส่วนปุ่มที่มี Ctrl/Alt ใช้ได้ทุกที่เหมือนเดิม
+- Almost no CPU while idle (from about 3–4.6% of one core down to 0%): no more checking for games every second, Windows tells the program when a game window comes to the front
+- Fixed: Numpad + / − and F9 no longer take keys from other programs. Keys without Ctrl/Alt count only while a game window is in front; keys with Ctrl/Alt work everywhere as before
 
 ## 0.10.0
-
-- แถบตั้งค่าใหม่: General · Banner · Stream · Hotkeys
-- General: จัดเป็นกลุ่ม PREFERENCES, AUTO COUNT, ABOUT ไม่มีสวิตช์ ใช้ช่องเลือกที่มี Off แทน และมี Made by Gelatin
-- Pin to bottom right: เลือกได้ Off, จอที่มีเมาส์อยู่, หรือ Display n พร้อมชื่อรุ่นจอและขนาดจอ
+- New settings tabs: General · Banner · Stream · Hotkeys
+- General: groups PREFERENCES, AUTO COUNT and ABOUT; no switches, drop-downs with Off instead; and Made by Gelatin
+- Pin to bottom right: Off, the screen the mouse is on, or Display n with the screen model and size
 - On game launch: Off, Ask first, Always
-- Stream (ใหม่): แสดงแบนเนอร์บนจอเกม, ลิงก์ OBS, ขนาดใน OBS และคำแนะนำ
-- Banner: ปุ่มเปิดปิด 4 อัน (ปิดได้หมด), ความทึบแบนเนอร์ 0–100% พิมพ์ % เองได้ ตัวเลขการตายไม่จางตาม
-- รายการเกม: แถว DLC กางได้, ปุ่มเรียง 5 แบบ, เกมที่โหลดไว้ขึ้นก่อนเสมอ
-- เพิ่ม 8 เกม พร้อมธีมของแต่ละเกม
-- แก้บั๊ก: เส้นทองของ Elden Ring โผล่ใต้เกมอื่น และบรรทัด "วันนี้" ไม่ซ่อนตามปุ่ม
+- Stream (new): show the banner over the game, OBS link, size in OBS and tips
+- Banner: 4 on/off buttons (all can be off), banner opacity 0–100% (the % can be typed); the death number does not fade with it
+- Game list: DLC rows can expand, 5 sort orders, installed games always come first
+- Added 8 games, each with its own theme
+- Fixed: Elden Ring's gold line showing under other games, and the "Today" line not hiding with its button
 
 ## 0.9.1
-
-- นับการตายของ Elden Ring จากภาพหน้าจอ
+- Counts Elden Ring deaths from the screen
 
 ## 0.9.0
-
-- ข้อมูลเกมแยกเป็น `games/<เกม>/game.json`
-- ดึงโลโก้และไอคอนเกมจาก Steam
+- Game data moved to `games/<game>/game.json`
+- Game logos and icons come from Steam
