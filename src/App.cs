@@ -819,7 +819,7 @@ public class Program
         scaleEnd = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         scaleEnd.Tick += delegate { scaleEnd.Stop(); CheckScale(); };
         var ver = Assembly.GetExecutingAssembly().GetName().Version;
-        F<TextBlock>("Version").Text = F<TextBlock>("AppVersion").Text = "v" + ver.ToString(3);
+        F<TextBlock>("Version").Text = F<TextBlock>("AppVersion").Text = "v" + ver.ToString(ver.Build == 0 ? 2 : 3);
         pointer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
         pointer.Tick += delegate { WatchPointer(); };
 
