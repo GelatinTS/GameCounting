@@ -1,73 +1,70 @@
 # Game Counting
 
-โปรแกรม Windows เล็กๆ สำหรับนับสิ่งต่างๆ ในเกม ตอนนี้นับจำนวนครั้งที่ตาย (Death Count) เปิด `GameCounting.exe` ได้เลย ไม่ต้องติดตั้ง
+A small Windows app that counts things in your games. Right now it counts how many times you die (Death Count). Just open `GameCounting.exe`, no install needed.
 
 ![Game Counting](docs/screenshot.png)
 
-หน้าต่างล็อกไว้ที่มุมขวาล่างของจอที่เมาส์อยู่ ในตั้งค่า แถบทั่วไป เลือกจอประจำได้ หรือปิดล็อกเพื่อลากไปวางที่ไหนก็ได้ (โปรแกรมจำที่ไว้)
+**Download:** get `GameCounting.exe` from the [latest release](https://github.com/GelatinTS/GameCounting/releases/latest). It needs .NET Framework 4.8, which Windows 10 and 11 already have.
 
-ฝั่งซ้ายเป็นรายชื่อเกม พิมพ์ค้นหาได้ ฝั่งขวาเป็นแบนเนอร์ของทุกเกม กดแบนเนอร์หรือชื่อเกมเพื่อดูยอดของเกมนั้น กดลูกศรมุมซ้ายบนเพื่อกลับ ระหว่างที่ยังไม่เลือกเกม แบนเนอร์เป็นแบบธรรมดา และปุ่มลัดยังไม่นับ ยกเว้นตอนที่เกมกำลังถูกนับอัตโนมัติ เปลี่ยนภาษาทั้งโปรแกรมเป็นไทยหรืออังกฤษได้ในตั้งค่า แถบทั่วไป
+The window sits in the bottom-right corner of the screen your mouse is on. In Settings > General you can pick a fixed screen, or turn off **Pin to bottom right** and drag the window anywhere (it remembers the spot).
 
-## เกมที่มีในระบบ (Available Games)
+The left side lists your games and has a search box. The right side shows a banner for every game. Click a banner or a game name to see its count, and the arrow at the top left to go back. While no game is chosen, the banner is the plain one and the hotkeys do not count, unless a game is being counted automatically. You can switch the whole app between English and Thai in Settings > General.
 
-กลุ่มนี้มีทุกเกมที่มีธีมของตัวเอง เกมที่อยู่ในเครื่องขึ้นก่อน เกมที่ยังไม่มีจะเขียนว่ายังไม่ได้โหลด โปรแกรมหาเกมจาก Steam ทุกไดรฟ์ รายการโปรแกรมที่ติดตั้งใน Windows (เช่น GOG) และที่อยู่ของเกมที่เคยเปิดตอนโปรแกรมนี้ทำงาน
+## Available games
 
-## เกมที่นับให้อัตโนมัติ
+This group holds every game that has its own theme. Games on this computer come first; the rest say **Not Installed**. The app finds games in every Steam library on every drive, in the list of programs installed in Windows (for example GOG), and from games it has seen running while it was open.
 
-เปิดโปรแกรมนี้ไว้ พอเปิดเกม จะมีกล่องถามที่มุมขวาล่างว่าจะให้นับไหม
+## Games counted automatically
 
-- ไม่ตอบใน 15 วินาที กล่องจะปิดเองและยังไม่นับ กดป้ายสถานะบนแถบหัวของหน้านับเพื่อเริ่มทีหลังได้
-- ไม่อยากให้ถาม เปลี่ยนเป็น "นับให้เลย" หรือปิดการนับอัตโนมัติได้ในตั้งค่า แถบทั่วไป
+Keep the app open. When you start a game, a small box in the bottom-right corner asks if it should count.
 
-โปรแกรมแค่อ่านค่า ไม่ลง mod และไม่แก้ไฟล์เกม
+- If you do not answer in 15 seconds, the box closes and nothing is counted. Click the status label in the counter's title bar to start later.
+- Don't want to be asked? In Settings > General, set **On game launch** to **Always**, or to **Off** to stop automatic counting.
 
-- **Hollow Knight: Silksong**: อ่านจากเกมที่เปิดอยู่ โดนหนามหรือตกหลุมแล้วแค่เสียเลือด ไม่นับเป็นการตาย
-- **Undertale**: อ่านจำนวนครั้งที่ตายที่เกมจดไว้เองใน `%LOCALAPPDATA%\UNDERTALE\undertale.ini`
+The app only reads values. It installs no mods and never changes game files.
 
-ถ้าเกมอัปเดตแล้วขึ้นว่าอ่านเกมไม่ได้ ใช้ปุ่ม +1 หรือปุ่มลัดแทนก่อน
+- **Hollow Knight: Silksong**: reads the running game. Spikes and pits that only cost health are not counted as deaths.
+- **Undertale**: reads the death count the game keeps itself in `%LOCALAPPDATA%\UNDERTALE\undertale.ini`.
 
-## เกมอื่น
+If a game update breaks reading, use the +1 button or the hotkeys until it is fixed.
 
-กด "สร้างเกมใหม่" ที่ฝั่งซ้ายด้านล่าง ตั้งชื่อและเลือกสี เกมแบบนี้ใช้ปุ่มลัดนับ แก้ชื่อ สี หรือลบเกมได้จากไอคอนดินสอ
+## Other games
 
-## การใช้งาน
+Click **New game** at the bottom left, give it a name and pick a colour. These games are counted with the hotkeys. Change the name or colour, or delete the game, from the pencil icon.
 
-- ปุ่มลัด **+** และ **−** ที่แป้นตัวเลข (numpad) ใช้ได้แม้อยู่ในเกม **F9** ซ่อนหรือแสดงแบนเนอร์ เปลี่ยนปุ่มได้ในแถบปุ่มลัด
-- ปุ่ม + และ − แถวบนใช้ได้เฉพาะในหน้าต่างโปรแกรม เพราะเป็นปุ่มพิมพ์ตัวหนังสือด้วย
-- **คลิกขวาที่เกม** เพื่อเปลี่ยนชื่อ รีเซ็ตยอดวันนี้ รีเซ็ตยอดทั้งหมด หรือลบเกมที่สร้างเอง
-- คลิกที่ตัวเลขเพื่อพิมพ์ยอดเอง พิมพ์ 0 เพื่อเริ่มใหม่
-- **แบนเนอร์**: เลือกแบบ A หรือ B ปรับขนาด 50 ถึง 200% และเลือกได้ว่าจะโชว์อะไรบ้าง ย้ายที่โดยลากไอคอนมุมขวาบนของแบนเนอร์
-- ตั้งเกมเป็น Borderless หรือ Windowed ถ้าเป็น Fullscreen แท้ แบนเนอร์อาจไม่ขึ้น
-- **OBS**: เพิ่ม Source แบบ Browser วางลิงก์จากแถบ Stream ตั้งขนาด 900 × 372 (ต้องเปิดโปรแกรมไว้) ปิดแบนเนอร์บนจอเกมแล้ว OBS ก็ยังแสดงอยู่
-- ข้อมูลอยู่ที่ `%APPDATA%\GameCounting\data.json` มีไฟล์สำรอง `data.json.bak`
+## How to use
 
-## สำหรับคนแก้โค้ด
+- Hotkeys **+** and **−** on the number pad work even inside a game. **F9** hides or shows the banner. Change them in the **Hotkeys** tab.
+- The + and − keys on the top row only work inside the app window, because they are also used for typing.
+- **Right-click a game** to rename it, reset today's count, reset all counts, or delete a game you made.
+- Click the number to type a count. Type 0 to start over.
+- **Banner**: choose style A or B, set the size from 50 to 200%, and pick what it shows. Move it by dragging the icon at its top-right corner.
+- Run games in Borderless or Windowed mode. In true Fullscreen the banner may not appear.
+- **OBS**: add a Browser source, paste the link from the **Stream** tab and set the size to 900 × 372 (the app must be open). OBS keeps showing it even when the on-screen banner is hidden.
+- Your data is in `%APPDATA%\GameCounting\data.json`, with a backup in `data.json.bak`.
+
+## For developers
 
 ```
-build.ps1            สร้าง GameCounting.exe (ทุกอย่างฝังในไฟล์ exe ไฟล์เดียว)
-CHANGELOG.md         ประวัติเวอร์ชัน
+build.ps1            builds GameCounting.exe (everything is packed into one exe)
+CHANGELOG.md         version history
 LICENSE              MIT
 docs/                ADDING-A-GAME.md, screenshot.png
-packs/<id>/          ข้อมูลของแต่ละเกม (game.json)
-src/                 โค้ด C# (App.cs, AutoCount.cs, Library.cs, GameArt.cs, Scene.cs)
-  ui/                หน้าตา (Main, Banner, Notice, Art, Scenes .xaml)
-  web/               หน้า OBS (overlay.html)
-  assets/            ไอคอน, manifest, art/ รูป, fonts/ ฟอนต์
-tools/icon.ps1       วาดไอคอนโปรแกรม
-dev/                 mockup และชุดทดสอบ (ไม่ขึ้น GitHub)
+packs/<id>/          data for each game (game.json)
+src/                 C# code (App.cs, AutoCount.cs, Library.cs, GameArt.cs, Scene.cs)
+  ui/                layouts (Main, Banner, Notice, Art, Scenes .xaml)
+  web/               OBS page (overlay.html)
+  assets/            icon, manifest, art/ images, fonts/
+tools/icon.ps1       draws the app icon
 ```
-- สร้างโปรแกรมใหม่: `powershell -ExecutionPolicy Bypass -File build.ps1` (ใช้ตัวแปลโค้ดที่มากับ Windows รองรับถึง C# 5)
-- เลขเวอร์ชันที่โชว์ในแถบทั่วไปมาจาก `AssemblyVersion` ใน `src/App.cs` วิธีนับเลขและสิ่งที่เปลี่ยนในแต่ละเวอร์ชันอยู่ใน `CHANGELOG.md`
-- ปิดโปรแกรมก่อนทดสอบ และรันทีละชุด เพราะใช้พอร์ตเดียวกัน ทุกชุดใช้ข้อมูลชั่วคราว
-  - `dev/tests/smoke.ps1` ปุ่มลัด การบันทึก ค้นหา ตั้งค่า แบบ A/B และลิงก์ OBS (กดปุ่มจริง อย่าใช้เครื่องระหว่างรัน)
-  - `dev/tests/auto.ps1` กล่องถามก่อนนับ และการนับของ Silksong ใช้เกมจำลองที่โหลดโค้ดของเกมในเครื่อง ไม่ได้เปิดเกมจริง
-  - `dev/tests/undertale.ps1` การนับของ Undertale ใช้เกมและไฟล์จำลอง ยังไม่ได้ลองกับเกมจริง
-- ข้อความทั้งหมดมีสองภาษา: ข้อความในไฟล์ XAML อยู่ในตาราง `Words` ข้อความในโค้ดใช้ `Words.Of("ไทย", "English")` ทั้งสองอย่างอยู่ใน `src/App.cs`
-- `src/ui/Main.xaml` หน้าต่างโปรแกรม, `src/ui/Banner.xaml` แบนเนอร์, `src/ui/Notice.xaml` กล่องถามตอนเปิดเกม, `src/ui/Art.xaml` และ `src/assets/art` รูป, `src/Library.cs` หาเกมในเครื่อง, `src/web/overlay.html` หน้า OBS
-- ตำแหน่งต่างๆ บนแบนเนอร์อยู่ใน `Banner.Update` ใน `src/App.cs` และใน `src/web/overlay.html` แก้ที่หนึ่งต้องแก้อีกที่ด้วย
-- `src/AutoCount.cs` อ่านค่า `HeroController._instance.cState.dead` ของ Silksong และ `Gameover` ของ Undertale แบบอ่านอย่างเดียว
-- เพิ่มเกมที่รองรับ: `Store.BuiltIn` และ `Theme` ใน `src/App.cs` รูปใน `Art.xaml`, `Banner.xaml` และ `overlay.html` ที่หาเกมใน `src/Library.cs` และตัวอ่านเกมใน `src/AutoCount.cs`
-- `src/assets/art/icon-*.png` คือไอคอนจริงของเกมจากคลัง Steam ขนาด 32 × 32 เป็นลิขสิทธิ์ของผู้สร้างเกม
-- หัวใจของ Undertale อยู่ใน `Art.xaml` และ `overlay.html` ตัวเลขพิกเซลเป็นฟอนต์ `DeathDots-400.ttf` ที่ทำเอง มีแค่เลข 0 ถึง 9 หนึ่งจุดเท่ากับ 1/10 ของขนาดฟอนต์
-- ชุดทดสอบตั้ง `GAMECOUNTING_STEAM` เป็นโฟลเดอร์ Steam จำลอง
-- ฟอนต์อื่นใน `src/assets/fonts` ใช้สัญญาอนุญาต OFL
+- Build: `powershell -ExecutionPolicy Bypass -File build.ps1`. It uses the C# compiler that comes with Windows, so code must stay within C# 5.
+- The version shown in Settings comes from `AssemblyVersion` in `src/App.cs`. How versions are numbered and what changed in each one is in `CHANGELOG.md`.
+- Every text exists in two languages: XAML texts are in the `Words` table, and texts in code use `Words.Of("Thai", "English")`. Both live in `src/App.cs`.
+- `src/ui/Main.xaml` is the app window, `src/ui/Banner.xaml` the banner, `src/ui/Notice.xaml` the box shown when a game starts, `src/ui/Art.xaml` and `src/assets/art` the images, `src/Library.cs` finds installed games, and `src/web/overlay.html` is the OBS page.
+- Banner positions are set in `Banner.Update` in `src/App.cs` and again in `src/web/overlay.html`. Change one, change the other.
+- `src/AutoCount.cs` reads `HeroController._instance.cState.dead` in Silksong and `Gameover` in Undertale, read-only.
+- To support a new game: `Store.BuiltIn` and `Theme` in `src/App.cs`, images in `Art.xaml`, `Banner.xaml` and `overlay.html`, game detection in `src/Library.cs`, and a reader in `src/AutoCount.cs`.
+- Game icons are not stored in this repo. The app gets them from Steam when it runs. They belong to their game makers.
+- The Undertale heart is drawn in `Art.xaml` and `overlay.html`. The pixel digits use `DeathDots-400.ttf`, a custom font with only the digits 0 to 9; one dot is 1/10 of the font size.
+- Set `GAMECOUNTING_STEAM` to a folder to use it as the Steam library (handy for testing).
+- The other fonts in `src/assets/fonts` are under the SIL Open Font License (OFL).
