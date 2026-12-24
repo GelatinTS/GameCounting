@@ -154,6 +154,23 @@
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- The buttons of the games from v0.26.1: the drawing plus-<id> or minus-<id> (the Tag) under the words -->
+    <Style x:Key="Drawn" TargetType="Button" BasedOn="{StaticResource Big}">
+      <Setter Property="FontWeight" Value="{DynamicResource BigWeight}"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <ContentPresenter x:Name="b" Content="{TemplateBinding Tag}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Top" Margin="{DynamicResource BtnText}" Effect="{DynamicResource BtnShadow}"/>
+            <Border x:Name="f" BorderThickness="2" CornerRadius="5" BorderBrush="Transparent"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.8"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.6"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="f" Property="BorderBrush" Value="#8FC7D6"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
     <Style x:Key="Pick" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Template"><Setter.Value>
         <ControlTemplate TargetType="Button">
@@ -235,9 +252,14 @@
             <Button x:Name="SearchClear" Style="{StaticResource Icon}" HorizontalAlignment="Right" Margin="0,0,2,0" AutomationProperties.Name="{DynamicResource tClear}"><Path Style="{StaticResource Stroke}" Data="M4,4 L12,12 M12,4 L4,12"/></Button>
           </Grid>
         </Border>
-        <Button x:Name="NewGame" DockPanel.Dock="Bottom" Height="44" Background="#17181D" HorizontalContentAlignment="Left" Padding="14,0" AutomationProperties.Name="{DynamicResource tNew}">
-          <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Stroke}" Data="M8,3 V13 M3,8 H13" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource tNew}" FontSize="15" Margin="10,0,0,0"/></StackPanel>
-        </Button>
+        <Grid DockPanel.Dock="Bottom" Height="44">
+          <Button x:Name="NewGame" Height="44" Background="#17181D" HorizontalContentAlignment="Left" Padding="14,0" AutomationProperties.Name="{DynamicResource tNew}">
+            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Stroke}" Data="M8,3 V13 M3,8 H13" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource tNew}" FontSize="15" Margin="10,0,0,0"/></StackPanel>
+          </Button>
+          <Button x:Name="ClearAll" Style="{StaticResource IconFaint}" Width="30" Height="30" Margin="0,0,9,0" HorizontalAlignment="Right" ToolTip="{DynamicResource tClearAll}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{DynamicResource tClearAll}">
+            <Path Style="{StaticResource Stroke}" StrokeThickness="1.4" Stretch="Uniform" Width="14" Height="15" Data="M1,3.5 H13 M5,3.5 V1 H9 V3.5 M2.5,3.5 L3.5,14 H10.5 L11.5,3.5 M5.5,6.5 V11 M8.5,6.5 V11"/>
+          </Button>
+        </Grid>
         <Grid>
           <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="GameList"/></ScrollViewer>
           <StackPanel x:Name="NoMatch" Margin="30,70,30,0">
@@ -386,11 +408,12 @@
           <DockPanel Height="26"><TextBlock Style="{StaticResource Group}" Text="{DynamicResource tGroupPref}"/><Border Height="1" Background="{DynamicResource Line}" Opacity="0.6"/></DockPanel>
           <Grid Height="38"><TextBlock Style="{StaticResource Cap}" Text="{DynamicResource tLang}"/><ComboBox x:Name="Lang" Width="150" AutomationProperties.Name="{DynamicResource tLang}"><ComboBoxItem Content="ไทย"/><ComboBoxItem Content="English"/></ComboBox></Grid>
           <Grid Height="38"><TextBlock Style="{StaticResource Cap}" Text="{DynamicResource tKindsLayout}"/><ComboBox x:Name="KindsLayout" Width="150" AutomationProperties.Name="{DynamicResource tKindsLayout}"><ComboBoxItem Content="{DynamicResource tRow}"/><ComboBoxItem Content="{DynamicResource tColumn}"/></ComboBox></Grid>
+          <Grid Height="38"><TextBlock Style="{StaticResource Cap}" Text="{DynamicResource tCharacters}"/><CheckBox x:Name="Characters" Style="{StaticResource Toggle}" AutomationProperties.Name="{DynamicResource tCharacters}"/></Grid>
           <Grid Height="28"><TextBlock Style="{StaticResource Cap}" VerticalAlignment="Bottom" Text="{DynamicResource tPin}"/></Grid>
           <ComboBox x:Name="Screens" Width="Auto" HorizontalAlignment="Stretch" Height="30" Margin="0,5,0,0" AutomationProperties.Name="{DynamicResource tPin}"/>
-          <DockPanel Height="26" Margin="0,14,0,0"><TextBlock Style="{StaticResource Group}" Text="{DynamicResource tGroupAuto}"/><Border Height="1" Background="{DynamicResource Line}" Opacity="0.6"/></DockPanel>
+          <DockPanel Height="26" Margin="0,7,0,0"><TextBlock Style="{StaticResource Group}" Text="{DynamicResource tGroupAuto}"/><Border Height="1" Background="{DynamicResource Line}" Opacity="0.6"/></DockPanel>
           <Grid Height="38"><TextBlock Style="{StaticResource Cap}" Text="{DynamicResource tOnOpen}"/><ComboBox x:Name="AutoAsk" Width="150" AutomationProperties.Name="{DynamicResource tOnOpen}"><ComboBoxItem Content="{DynamicResource tOff}" Foreground="{DynamicResource Dim}"/><ComboBoxItem Content="{DynamicResource tAskFirst}"/><ComboBoxItem Content="{DynamicResource tJustCount}"/></ComboBox></Grid>
-          <DockPanel Height="26" Margin="0,14,0,0"><TextBlock Style="{StaticResource Group}" Text="{DynamicResource tGroupAbout}"/><Border Height="1" Background="{DynamicResource Line}" Opacity="0.6"/></DockPanel>
+          <DockPanel Height="26" Margin="0,7,0,0"><TextBlock Style="{StaticResource Group}" Text="{DynamicResource tGroupAbout}"/><Border Height="1" Background="{DynamicResource Line}" Opacity="0.6"/></DockPanel>
           <Grid Height="32"><TextBlock Style="{StaticResource Cap}" Text="{DynamicResource tVersion}"/><TextBlock x:Name="Version" Style="{StaticResource Cap}" HorizontalAlignment="Right"/></Grid>
           <Grid Height="32"><TextBlock Style="{StaticResource Cap}" Text="{DynamicResource tMadeBy}"/><TextBlock Style="{StaticResource Cap}" HorizontalAlignment="Right" FontWeight="Bold" Text="Gelatin"/></Grid>
         </StackPanel>

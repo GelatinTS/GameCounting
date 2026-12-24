@@ -13,7 +13,7 @@ $rw.Close()
 $games = Get-ChildItem "$PSScriptRoot\packs\*\game.json" | ForEach-Object { "/res:$($_.FullName),games/$($_.Directory.Name).json" }
 & "$fw\csc.exe" /nologo /codepage:65001 /optimize /warn:4 /target:winexe /platform:x64 "/out:$Out" `
   "/lib:$fw,$fw\WPF" /r:WindowsBase.dll /r:PresentationCore.dll /r:PresentationFramework.dll /r:System.Xaml.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
-  "/win32icon:$a\app.ico" "/win32manifest:$a\app.manifest" "/res:$a\app.ico,app.ico" "/res:$ui\Main.xaml,Main.xaml" "/res:$ui\Banner.xaml,Banner.xaml" "/res:$ui\Notice.xaml,Notice.xaml" "/res:$ui\Art.xaml,Art.xaml" "/res:$ui\Scenes.xaml,Scenes.xaml" "/res:$s\web\overlay.html,overlay.html" "/res:$res,GameCounting.g.resources" @games "$s\App.cs" "$s\AutoCount.cs" "$s\Library.cs" "$s\GameArt.cs" "$s\Scene.cs"
+  "/win32icon:$a\app.ico" "/win32manifest:$a\app.manifest" "/res:$a\app.ico,app.ico" "/res:$ui\Main.xaml,Main.xaml" "/res:$ui\Banner.xaml,Banner.xaml" "/res:$ui\Notice.xaml,Notice.xaml" "/res:$ui\Art.xaml,Art.xaml" "/res:$ui\Scenes.xaml,Scenes.xaml" "/res:$s\web\overlay.html,overlay.html" "/res:$res,GameCounting.g.resources" @games "$s\App.cs" "$s\AutoCount.cs" "$s\Library.cs" "$s\GameArt.cs" "$s\Heads.cs" "$s\Scene.cs"
 Remove-Item $res
 if ($LASTEXITCODE) { throw 'build failed' }
 'built'

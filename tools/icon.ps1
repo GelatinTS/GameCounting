@@ -1,4 +1,4 @@
-# Draws the program icon (wide handheld game console with a blue screen and an antenna, speed lines bursting out behind it; white on the dark colour of the window)
+# Draws the program icon (game controller with a blue screen showing + and -, and two antennas; white with a dark outline)
 # in every size and writes app.ico and art/app-icon.png
 param([string]$Src = "$PSScriptRoot\..\src\assets")
 Add-Type -AssemblyName PresentationCore,PresentationFramework,WindowsBase
@@ -66,8 +66,23 @@ function FaceKeys($c, $cx, $cy, $o, $d, $rr, $so, $shine) {
   }
 }
 # the handheld fills the whole icon (no tile behind it); a dark outline keeps it visible on light and dark taskbars
-# white body, blue screen inside a white border, four face buttons in the screen, antenna on the top right
+# white controller, blue screen inside a white border, + and - in the screen, two antennas on top
 # 48 px and below: placed on whole pixels so it stays sharp
+# controller outline inside the box x,y,w,h: flat top, sides that widen down into two round grips, an arch between them
+function Pad($x, $y, $w, $h) {
+  $q = @(0.20,0, 0.80,0, 0.90,0, 0.935,0.07, 0.95,0.18, 1.0,0.74, 1.02,0.92, 0.97,1.0, 0.895,1.0, 0.82,1.0, 0.79,0.93, 0.745,0.845, 0.72,0.80, 0.70,0.785, 0.66,0.785)
+  $p = @(); for ($i = 0; $i -lt $q.Count; $i += 2) { $p += ,@($q[$i], $q[$i+1]) }
+  $R = { param($a) NewPt ($x+[Math]::Min(1.0,$a[0])*$w) ($y+$a[1]*$h) }; $M = { param($a) NewPt ($x+(1-[Math]::Min(1.0,$a[0]))*$w) ($y+$a[1]*$h) }
+  $f = New-Object Windows.Media.StreamGeometry; $k = $f.Open()
+  $k.BeginFigure((& $R $p[0]), $true, $true); $k.LineTo((& $R $p[1]), $true, $true)
+  $k.BezierTo((& $R $p[2]), (& $R $p[3]), (& $R $p[4]), $true, $true); $k.LineTo((& $R $p[5]), $true, $true)
+  $k.BezierTo((& $R $p[6]), (& $R $p[7]), (& $R $p[8]), $true, $true); $k.BezierTo((& $R $p[9]), (& $R $p[10]), (& $R $p[11]), $true, $true)
+  $k.BezierTo((& $R $p[12]), (& $R $p[13]), (& $R $p[14]), $true, $true); $k.LineTo((& $M $p[14]), $true, $true)
+  $k.BezierTo((& $M $p[13]), (& $M $p[12]), (& $M $p[11]), $true, $true); $k.BezierTo((& $M $p[10]), (& $M $p[9]), (& $M $p[8]), $true, $true)
+  $k.BezierTo((& $M $p[7]), (& $M $p[6]), (& $M $p[5]), $true, $true); $k.LineTo((& $M $p[4]), $true, $true)
+  $k.BezierTo((& $M $p[3]), (& $M $p[2]), (& $M $p[1]), $true, $true)
+  $k.Close(); $f
+}
 function Handheld($c, $n) {
   $snap = $n -le 48
   $pen = if ($snap) { 2 } else { $n*0.05 }; $hw = $pen/2
@@ -75,9 +90,7 @@ function Handheld($c, $n) {
   # two antennas tilted out in a V (like an old TV), one on each side of the top; the body moves down to make room for them
   $ta = if ($snap) { [Math]::Max(4, [Math]::Round($n*0.15)) } else { $n*0.15 }
   $y = $hw + $ta
-  $h = $n - $hw - $y - [Math]::Max(3, $n*0.13); if ($snap) { $h = [Math]::Round($h) }
-  $nw = if ($snap) { $v = [Math]::Round($n*0.36); if (($v % 2) -ne ($w % 2)) { $v + 1 } else { $v } } else { $n*0.36 }
-  $nx = $n/2 - $nw/2; $ntop = $y + $h - [Math]::Max(1, $n*0.04); $nh = $n - $hw - $ntop
+  $h = $n - $hw - $y
   $halo = New-Object Windows.Media.Pen (Brush $BG), $pen
   $aw = if ($snap) { [Math]::Max(1, [Math]::Round($n*0.05)) } else { $n*0.045 }
   $ar = if ($snap) { [Math]::Max(1, $n*0.05) } else { $n*0.05 }
@@ -97,12 +110,13 @@ function Handheld($c, $n) {
     $fp = New-Object Windows.Media.Pen (Brush $WH), $aw; $fp.StartLineCap='Round'; $fp.EndLineCap='Round'
     $c.DrawLine($fp, (NewPt $a[0] $a[1]), (NewPt $a[2] $a[3])); $c.DrawEllipse((Brush $WH), $null, (NewPt $a[2] $a[3]), $ar, $ar)
   }
-  foreach ($g in @((RR $nx $ntop $nw $nh ([Math]::Max(0.5, $n*0.03))), (RR $x $y $w $h ([Math]::Max(1, $n*0.07))))) {
-    $c.DrawGeometry((Brush $BG), $halo, $g); $c.DrawGeometry((Brush $WH), $null, $g)
-  }
-  # white border around the screen
-  $m = if ($snap) { [Math]::Max(1, [Math]::Round($n*0.09)) } else { $n*0.085 }
-  $sx=$x+$m; $sy=$y+$m; $sw=$w-2*$m; $sh=$h-2*$m
+  # game controller shape: wide body with a grip on each side, no buttons
+  $g = Pad $x $y $w $h
+  $c.DrawGeometry((Brush $BG), $halo, $g); $c.DrawGeometry((Brush $WH), $null, $g)
+  # the screen in the middle of the controller, with a white border around it
+  $mx = $n*0.185; $mt = $n*0.09; $sh = $n*0.45
+  if ($snap) { $mx = [Math]::Round($mx); $mt = [Math]::Max(1, [Math]::Round($mt)); $sh = [Math]::Floor($sh - 0.5 + [Math]::Min(0.5, ($n-16)/8)); $sx = $mx; $sw = $n-2*$mx } else { $sx = $mx; $sw = $n-2*$mx }
+  $sy = $y+$mt
   if (-not $snap) { $c.DrawRoundedRectangle((Brush $BG),$null,(NewRect ($sx-$n*0.012) ($sy-$n*0.012) ($sw+$n*0.024) ($sh+$n*0.024)),($n*0.04),($n*0.04)) }
   $c.DrawRoundedRectangle((Blue 0),$null,(NewRect $sx $sy $sw $sh),([Math]::Max(0.5,$n*0.03)),([Math]::Max(0.5,$n*0.03)))
   # a plain + at the top left and a plain - at the bottom right of the screen
@@ -136,13 +150,3 @@ for ($i = 0; $i -lt $sizes.Count; $i++) { $n = $sizes[$i] % 256; $w.Write([byte]
 foreach ($p in $pngs) { $w.Write($p) }; $w.Close()
 [IO.File]::WriteAllBytes("$Src\art\app-icon.png", (Draw 64))
 'icon done'
-
-
-
-
-
-
-
-
-
-

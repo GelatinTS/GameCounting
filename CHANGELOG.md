@@ -10,6 +10,14 @@
 - Versions are always written with a `v` in front. When the last number is 0 it is left out: v0.26, then v0.26.1.
 
 ## v0.26.1
+- Six new games, each with its own theme on the card, the banner and the OBS page: Hollow Knight, Celeste, Cuphead, Dead Cells, Monster Hunter Wilds and Minecraft
+- Hollow Knight and Celeste are counted automatically; the other four use the hotkeys
+- Cuphead theme: Cuphead and Mugman on the card, the banner and the OBS page, and Ms. Chalice on a snow theme in the DLC. The program makes these pictures on the computer of the user, once, from two pictures of the Steam store. A switch in Settings > General turns them off, and without them the theme is as before
+- Minecraft is found without Steam, and its icon comes from the launcher on the same computer
+- Hollow Knight: Silksong has its DLC Sea of Sorrow, with a count of its own
+- A bin next to New game removes the downloads of every game at once, with a tick to delete their counts too; games you made are not touched
+- Program icon: the body is now a game controller shape; the screen with + and - and the two antennas stay
+- README: a note that this is a free fan project, not an official one, and that owners can ask to have things removed
 - Version numbers are written with a `v` in front, and a last `.0` is left out (v0.26, v0.26.1)
 
 ## v0.26

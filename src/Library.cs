@@ -17,7 +17,7 @@ public static class Library
         string test = Environment.GetEnvironmentVariable("GAMECOUNTING_STEAM") ?? Environment.GetEnvironmentVariable("DEATHCOUNT_STEAM"); // the tests use a made-up Steam folder and nothing else
         string steam = SteamPath();
         if (steam != null) foreach (string lib in Libraries(steam)) foreach (var g in GameInfo.All) if (InSteam(lib, g)) found.Add(g.Id);
-        if (test == null) foreach (var g in GameInfo.All) if (!found.Contains(g.Id) && Installed(g)) found.Add(g.Id);
+        if (test == null) foreach (var g in GameInfo.All) if (!found.Contains(g.Id) && (Installed(g) || g.Id == "minecraft" && Minecraft())) found.Add(g.Id);
         foreach (var g in GameInfo.All) if (found.Contains(g.Id)) foreach (var d in g.Dlc) found.Add(d.Id); // a DLC is in the game
         return found;
     }
@@ -46,9 +46,32 @@ public static class Library
     }
     static bool InSteam(string lib, GameInfo g)
     {
+        if (string.IsNullOrEmpty(g.SteamId)) return false;
         string apps = Path.Combine(lib, "steamapps");
         var m = Regex.Match(Read(Path.Combine(apps, "appmanifest_" + g.SteamId + ".acf")), "\"installdir\"\\s+\"([^\"]+)\"");
         return m.Success && Has(Path.Combine(apps, "common", m.Groups[1].Value), g.Exe);
+    }
+    // Minecraft is not on Steam: a Microsoft Store app (the game or its launcher), or the folder of Java Edition
+    static bool Minecraft()
+    {
+        return StoreApps("Microsoft.MinecraftUWP_").Count > 0 || StoreApps("Microsoft.4297127D64EC6_").Count > 0
+            || Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ".minecraft", "versions"));
+    }
+    // The folders of the Store apps of this user whose name starts so
+    public static List<string> StoreApps(string start)
+    {
+        var l = new List<string>();
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"))
+                if (k != null) foreach (string n in k.GetSubKeyNames())
+                    if (n.StartsWith(start, StringComparison.OrdinalIgnoreCase))
+                        using (var p = k.OpenSubKey(n)) { string at = p == null ? null : p.GetValue("PackageRootFolder") as string; if (!string.IsNullOrEmpty(at)) l.Add(at); }
+        }
+        catch (SecurityException) { }
+        catch (UnauthorizedAccessException) { }
+        catch (IOException) { }
+        return l;
     }
     static bool Installed(GameInfo g)
     {

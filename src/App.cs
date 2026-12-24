@@ -23,7 +23,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Game Counting")]
-[assembly: AssemblyVersion("0.26.0.0")] // the general settings show the first three numbers; how to count it: CHANGELOG.md
+[assembly: AssemblyVersion("0.26.1.0")] // the general settings show the first three numbers; how to count it: CHANGELOG.md
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 // Every text of the program, in Thai and English. Texts with a key are for the XAML files ({DynamicResource tBack}).
@@ -42,6 +42,7 @@ public static class Words
         "tSearch", "ค้นหาเกม", "Search games",
         "tClear", "ล้างคำค้น", "Clear the search",
         "tNew", "สร้างเกมใหม่", "New game",
+        "tClearAll", "เลิกโหลดทุกเกม", "Remove all downloads",
         "tNoMatch", "ไม่มีเกมชื่อนี้", "No game with this name",
         "tName", "ชื่อเกม", "Game name",
         "tColor", "สีประจำเกม", "Game colour",
@@ -83,7 +84,7 @@ public static class Words
         "tPartName", "ชื่อเกม", "Name",
         "tPartTotal", "ตายทั้งหมด", "Total",
         "tPartToday", "วันนี้", "Today",
-        "tPartArt", "รูป", "Picture",
+        "tPartArt", "รูป", "Picture", "tCharacters", "ตัวละครในธีม Cuphead", "Cuphead characters",
         "tFade", "ความทึบแบนเนอร์", "Banner opacity",
         "tFadeTip", "ตัวเลขการตายไม่จางตาม", "The death numbers stay solid",
         "tFadeType", "พิมพ์ความทึบแบนเนอร์เป็นเปอร์เซ็นต์", "Type the banner opacity in percent",
@@ -129,7 +130,7 @@ public class Game
     [ScriptIgnore]
     public bool Self { get { var i = GameInfo.Of(Base); return i != null && (i.Count == "memory" || i.Count == "save-file" || i.Count == "screen" && i.Screen != null); } } // counts by itself; the others use +1
     [ScriptIgnore]
-    public string Look { get { return Store.Themed.Contains(Base) ? Base : "plain"; } }
+    public string Look { get { return IsDlc && Heads.For(this) ? Heads.Snow : Store.Themed.Contains(Base) ? Base : "plain"; } }
     public static string DayKey { get { return DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); } }
     public int TodayCount() { int v; return Days.TryGetValue(DayKey, out v) ? v : 0; }
     public bool Add(int d)
@@ -164,7 +165,7 @@ public class Store
     public static readonly string[] Themed = new[] { SilksongId, UndertaleId, EldenId }.Concat(global::Look.Ids).ToArray(); // games with their own theme; the others look plain until theirs is ready
     // A built-in game shows its name as the logo of the game (copied from Steam, see GameArt), unless the user gave it a name of their own
     public static bool HasLogo(Game g) { return LogoOf(g) != ""; }
-    public static string LogoOf(Game g) { return Themed.Contains(g.Base) && string.IsNullOrWhiteSpace(g.Nick) && GameArt.Logo(g.Base) != null ? g.Base : ""; }
+    public static string LogoOf(Game g) { return Themed.Contains(g.Base) && string.IsNullOrWhiteSpace(g.Nick) && !(global::Look.Of(g.Base) != null && global::Look.Of(g.Base).noLogo) && GameArt.Logo(g.Base) != null ? g.Base : ""; }
     public static readonly Dictionary<string, string> BuiltIn = GameInfo.All.SelectMany(g => new[] { new KeyValuePair<string, string>(g.Id, g.Name) }.Concat(g.Dlc.Select(d => new KeyValuePair<string, string>(d.Id, d.Name))))
         .ToDictionary(p => p.Key, p => p.Value); // from games\<id>\game.json, with the DLC of each game
     public static readonly string[] Sorts = { "az", "za", "most", "least", "new", "old" };
@@ -188,6 +189,7 @@ public class Store
     public bool ShowTotal { get; set; }
     public bool ShowToday { get; set; }
     public bool ShowArt { get; set; }
+    public bool Characters { get; set; } // the heads in the Cuphead theme (Heads.cs)
     public double BannerOpacity { get; set; } // 0 to 1: the box and its pictures; the numbers stay solid
     public string Lang { get; set; }
     public string Style { get; set; } // A: today is under the total, B: today is beside it
@@ -203,7 +205,7 @@ public class Store
         Games = new List<Game>(); Seen = new Dictionary<string, string>();
         Keys = DefaultKeys();
         OverlayOn = true; X = 24; Y = 24; Scale = 1; Port = 8777; BannerOpacity = 1;
-        ShowName = ShowTotal = ShowToday = ShowArt = true; Lang = "th"; Style = "A"; Locked = true; Screen = ""; AutoOn = AutoAsk = true; KindsLayout = "row";
+        ShowName = ShowTotal = ShowToday = ShowArt = Characters = true; Lang = "th"; Style = "A"; Locked = true; Screen = ""; AutoOn = AutoAsk = true; KindsLayout = "row";
     }
     static HotKey[] DefaultKeys()
     {
@@ -491,7 +493,12 @@ public class Banner
         using (xaml) Root = (Grid)XamlReader.Load(xaml);
         Move = E<Border>("Move");
         foreach (string n in Nums) { E<TextBlock>(n).Foreground = ink; E<TextBlock>(n).RenderTransform = new ScaleTransform(1, 1); }
+        art = new NumArt { Width = Width, Height = Height, RenderTransform = sceneScale };
+        Root.Children.Insert(Root.Children.IndexOf(E<FrameworkElement>("SceneNums")), art);
+        E<Grid>("Deco").Children.Add(heads);
     }
+    readonly Canvas heads = new Canvas { IsHitTestVisible = false }; // the characters of the Cuphead theme
+    readonly NumArt art; // the number of the games that draw it (Look.numArt), for both styles
     T E<T>(string n) where T : FrameworkElement { return (T)Root.FindName(n); }
     void Show(string n, bool on) { E<FrameworkElement>(n).Visibility = on ? Visibility.Visible : Visibility.Collapsed; }
     void PutArt(double x, double y, double w, double h) { var e = E<Grid>("Art"); e.Margin = new Thickness(x, y, 0, 0); e.Width = w; e.Height = h; }
@@ -575,12 +582,18 @@ public class Banner
         bool on = l != null;
         global::Look.Put(E<ContentControl>("Scene"), "ban", l, on);
         global::Look.Put(E<ContentControl>("SceneArt"), "art", l, on && showArt);
-        global::Look.Put(E<ContentControl>("SceneLine"), "line", l, on && !b && showTotal && showToday);
+        global::Look.Put(E<ContentControl>("SceneLine"), "line", l, on && !b && showToday && (showTotal || l.lineToday));
         bool logo = on && Store.HasLogo(g), mark = on && !logo && l.textMark && string.IsNullOrWhiteSpace(g.Nick);
         global::Look.Put(E<ContentControl>("SceneName"), "bname", l, showName && (logo || mark));
+        var who = Heads.Banner(l, g, b ? "B" : "A", showName, showTotal, showToday, showArt);
+        Heads.Put(heads, who);
         rest = on ? global::Look.C(l.ink) : Color.FromRgb(0xF3, 0xF6, 0xF4);
         ink.BeginAnimation(SolidColorBrush.ColorProperty, null); ink.Color = rest;
         var big = E<Image>("BigLogo");
+        bool drawn = on && l.numArt;
+        art.Visibility = drawn && showTotal ? Visibility.Visible : Visibility.Collapsed;
+        E<TextBlock>("NumB").Opacity = drawn ? 0 : 1; // it keeps the place
+        if (on && l.sideInk != null) E<TextBlock>("SmallB").Foreground = Theme.Brush(l.sideInk); else E<TextBlock>("SmallB").ClearValue(TextBlock.ForegroundProperty);
         Show("SceneNums", on && !b); Show("Numbers", !on || b);
         if (on) E<TextBlock>("Name").Foreground = Theme.Brush(l.today); else E<TextBlock>("Name").ClearValue(TextBlock.ForegroundProperty);
         if (!on)
@@ -593,12 +606,15 @@ public class Banner
         Show("Silk", false); Show("Grace", false); Show("Panel", false); Show("Art", false); Show("Logo", false);
         Show("Foot", showName && !logo && !mark); // a name the user typed, or a game with no logo yet
         Show("BigLogo", showName && logo);
-        if (logo) global::Look.Fit(big, GameArt.Logo(g.Base), l.blx, l.blb, l.blw, l.blh, l.blmid, Height);
+        if (logo && who.Count > 0) global::Look.Fit(big, GameArt.Logo(g.Base), Heads.Logo[0], Heads.Logo[1], Heads.Logo[2], Heads.Logo[3], true, Height);
+        else if (logo) global::Look.Fit(big, GameArt.Logo(g.Base), l.blx, l.blb, l.blw, l.blh, l.blmid, Height);
         Effect glow = l.glow == null ? null : new DropShadowEffect { Color = global::Look.C(l.glow), ShadowDepth = 0, BlurRadius = 12, Opacity = 0.9 };
         if (b) // style B: the box of style B, at the right of the picture
         {
-            E<Grid>("Numbers").Margin = new Thickness(l.art && showArt ? 104 : 12, 24, 8, 24);
-            E<TextBlock>("NumB").Effect = glow;
+            double start = l.art && showArt ? 104 : l.bleft > 0 && showName ? l.bleft : 12;
+            E<Grid>("Numbers").Margin = new Thickness(start, 24, 8, 24);
+            E<TextBlock>("NumB").Effect = drawn ? null : glow;
+            if (drawn) { art.Effect = glow; art.Put(l, TotalText(g), (start + (showToday ? 230 : 292)) / 2, 62 + l.bs * 0.33, l.bs * 0.9, true, ink, E<TextBlock>("NumB").FontFamily); }
             return;
         }
         double cx = l.art && !showArt && !l.bfix ? 150 : l.bx;
@@ -609,9 +625,10 @@ public class Banner
         Canvas.SetLeft(num, cx - num.Width / 2); Canvas.SetTop(num, l.by - bl);
         var tg = new TransformGroup(); if (l.skew != 0) tg.Children.Add(new SkewTransform(l.skew, 0)); tg.Children.Add(sceneScale);
         num.RenderTransform = tg;
-        num.Visibility = showTotal ? Visibility.Visible : Visibility.Collapsed;
+        num.Visibility = showTotal && !drawn ? Visibility.Visible : Visibility.Collapsed;
+        if (drawn) { art.Effect = glow; art.Put(l, num.Text, cx, l.by, l.bs, true, ink, num.FontFamily); }
         var day = E<TextBlock>("TodayS");
-        day.Text = TodayText(g); day.Foreground = Theme.Brush(l.today); day.FontWeight = l.todayBold ? FontWeights.SemiBold : FontWeights.Normal;
+        day.Text = TodayText(g); day.Foreground = Theme.Brush(l.today); day.FontWeight = l.TodayWeight; day.FontSize = l.btoday; day.Effect = global::Look.Hard(l.todayShadow, 1);
         double tb, th; global::Look.Line(day.FontFamily, day.FontWeight, day.FontSize, out tb, out th);
         Canvas.SetLeft(day, (l.skew != 0 ? cx - 4 : cx) - day.Width / 2); Canvas.SetTop(day, l.bty - tb);
         day.Visibility = showToday ? Visibility.Visible : Visibility.Collapsed;
@@ -646,6 +663,7 @@ public class Program
 
     [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr module, FrontProc proc, int pid, int thread, uint flags);
     [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out int pid);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect32 r);
@@ -699,6 +717,13 @@ public class Program
         {
             string f = GameArt.LogoFile(g.Id);
             try { if (File.Exists(f)) { byte[] b = File.ReadAllBytes(f); lock (files) files["/art/logo-" + g.Id + ".png"] = b; } }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+        foreach (string n in Heads.Names)
+        {
+            string f = Heads.FileOf(n);
+            try { if (File.Exists(f)) { byte[] b = File.ReadAllBytes(f); lock (files) files["/art/head-" + n + ".png"] = b; } }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
@@ -787,7 +812,7 @@ public class Program
         Theme.Apply(app.Resources, "plain", Theme.Colors[0]); // first, because it makes the font addresses valid
         Words.Apply(app.Resources);
         using (var s = Res("Art.xaml")) app.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(s));
-        using (var s = Res("Scenes.xaml")) app.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(s)); // the drawings of the 8 newer games
+        app.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(Look.SnowXaml(Encoding.UTF8.GetString(ReadAll(Res("Scenes.xaml"))).TrimStart('\uFEFF')))); // the drawings of the 8 newer games
         using (var s = Res("Main.xaml")) win = (Window)XamlReader.Load(s);
         banner = new Banner(Res("Banner.xaml")); preview = new Banner(Res("Banner.xaml"));
         over = new Window { Title = "Death Count Banner", WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = null, Topmost = true, ShowInTaskbar = false,
@@ -823,11 +848,16 @@ public class Program
         pointer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
         pointer.Tick += delegate { WatchPointer(); };
 
-        files = new Dictionary<string, byte[]> { { "/", ReadAll(Res("overlay.html")) } };
+        files = new Dictionary<string, byte[]> { { "/", Encoding.UTF8.GetBytes(Look.SnowHtml(Encoding.UTF8.GetString(ReadAll(Res("overlay.html"))))) } };
         foreach (string f in new[] { "cinzel-700", "trirong-400", "anuphan-400", "anuphan-600", "anuphan-700", "deathdots-400", "vt323-400" })
             files["/fonts/" + f + ".ttf"] = ReadAll(Application.GetResourceStream(new Uri("pack://application:,,,/fonts/" + f + ".ttf")).Stream);
         ServeLogos();
-        new Thread(delegate () { if (GameArt.FetchAll()) win.Dispatcher.BeginInvoke(new Action(delegate { GameArt.Forget(); ServeLogos(); FillList(); Refresh(); })); }) { IsBackground = true }.Start();
+        Action newArt = delegate { GameArt.Forget(); ServeLogos(); FillList(); Refresh(); };
+        new Thread(delegate ()
+        {
+            if (GameArt.FetchAll()) win.Dispatcher.BeginInvoke(newArt);
+            if (Heads.Fetch()) win.Dispatcher.BeginInvoke(newArt); // after the logos, because it takes a few seconds the first time
+        }) { IsBackground = true }.Start();
         server = new ObsServer(files);
         bool served = server.Start(store.Port);
         obsUrl = "http://localhost:" + server.Port + "/";
@@ -863,7 +893,8 @@ public class Program
 
         foreach (var info in GameInfo.All) // how each game counts comes from its game.json
         {
-            Watcher w = info.Count == "memory" ? new SilksongWatcher() : info.Count == "save-file" ? new UndertaleWatcher()
+            Watcher w = info.Count == "memory" ? new HeroWatcher(Path.GetFileNameWithoutExtension(info.Exe), info.Id != Store.SilksongId)
+                : info.Count == "save-file" ? (info.Id == "celeste" ? (Watcher)new CelesteWatcher() : new UndertaleWatcher())
                 : info.Count == "screen" && info.Screen != null ? (Watcher)new ScreenWatcher(Path.GetFileNameWithoutExtension(info.Exe), info.Screen) : null;
             if (w == null) continue;
             string id = info.Id;
@@ -959,6 +990,7 @@ public class Program
         // a click on an empty place of the list side lets the game go too (rows, buttons and the search box take their own clicks)
         F<DockPanel>("PagePick").MouseLeftButtonDown += delegate { if (page == pageMain) { CommitCount(); Go(pageHome); } };
         F<Button>("NewGame").Click += delegate { Edit(null, search.Text.Trim()); };
+        F<Button>("ClearAll").Click += delegate { DropAll(); };
         F<Button>("CreateTyped").Click += delegate { Edit(null, search.Text.Trim()); };
         F<Button>("SearchClear").Click += delegate { search.Text = ""; search.Focus(); };
         search.TextChanged += delegate { FillList(); F<ScrollViewer>("ListScroll").ScrollToTop(); };
@@ -991,6 +1023,7 @@ public class Program
         overlayToggle.Checked += onOff; overlayToggle.Unchecked += onOff;
         Part("ShowName", () => store.ShowName, v => store.ShowName = v); Part("ShowTotal", () => store.ShowTotal, v => store.ShowTotal = v);
         Part("ShowToday", () => store.ShowToday, v => store.ShowToday = v); Part("ShowArt", () => store.ShowArt, v => store.ShowArt = v);
+        Heads.On = store.Characters; Part("Characters", () => store.Characters, v => Heads.On = store.Characters = v);
         var lang = F<ComboBox>("Lang");
         lang.SelectedIndex = store.Lang == "en" ? 1 : 0;
         lang.SelectionChanged += delegate { store.Lang = lang.SelectedIndex == 1 ? "en" : "th"; Save(); Speak(); };
@@ -1392,6 +1425,25 @@ public class Program
         allowed.Remove(b.Id); // an open game stops counting too
         Save(); FillList();
         if (page == pageMain && store.Current.Base == b.Id) Go(pageHome); else Refresh();
+    }
+    // The bin next to New game: the same question as for one game, for every built-in game at once. The user's own games are not touched.
+    void DropAll()
+    {
+        CommitCount();
+        var all = store.Games.Where(x => x.Auto).ToList();
+        int sum = all.Sum(x => x.Total);
+        bool wipe;
+        if (!Ask(Words.Of("เลิกโหลดทุกเกม", "Remove all downloads"),
+                string.Format(Words.Of("เลิกโหลดทุกเกม?\nยอดรวม {0} ครั้งยังอยู่ โหลดกลับมาเมื่อไหร่ก็ได้\nเกมที่สร้างเองไม่ถูกลบ", "Remove every downloaded game?\nYour {0} deaths stay. Download again anytime.\nGames you made are not touched."), sum),
+                Words.Of("เลิกโหลด", "Remove"),
+                Words.Of("ลบยอดของทุกเกมด้วย", "Delete the counts of every game too"),
+                string.Format(Words.Of("⚠ ยอดรวม {0} ครั้งจะหายไปเลย กู้คืนไม่ได้", "⚠ All {0} deaths will be gone for good."), sum),
+                Words.Of("ลบทั้งหมด", "Delete all"), out wipe)) return;
+        if (wipe) foreach (var x in all) { x.Total = 0; if (x.Days != null) x.Days.Clear(); if (x.Counters != null) x.Counters.Clear(); x.Nick = null; }
+        store.Packs.Clear();
+        foreach (var x in all) allowed.Remove(x.Id); // open games stop counting too
+        Save(); FillList();
+        if (!AtHome && store.Current.Auto) Go(pageHome); else Refresh();
     }
     // A game that is not downloaded has nothing on its row. Under the mouse (or the keyboard) the whole row turns into one Download slot,
     // which stays while the pack comes. left = how far the row's padding reaches before the line, so the slot covers the row.
@@ -2112,6 +2164,7 @@ public class Program
         string q = search.Text.Trim();
         Show(F<TextBlock>("SearchHint"), search.Text == ""); Show(F<Button>("SearchClear"), search.Text != "");
         gameList.Children.Clear(); rows.Clear(); packGet.Clear();
+        F<Button>("ClearAll").IsEnabled = store.Packs.Count > 0 || store.Games.Any(g => g.Auto && g.Total > 0); // nothing to clear: faint
         FillHome();
         if (!dlcShown) { dlcShown = true; if (store.Current.IsDlc) openDlc.Add(store.Current.Base); }
         int found = 0;
@@ -2497,11 +2550,18 @@ public class Program
     }
 
     // The card of the 8 newer games: the drawing of Art behind it and the places from Scene.cs (y is the baseline, like the mockup)
+    NumArt cardNum; Canvas cardHeads; string btnLook;
     void SceneCard(Game g, Look l)
     {
         bool on = l != null && page == pageMain;
         const double H = 460; // the card
         Look.Put(F<ContentControl>("SceneCard"), "card", l, on);
+        if (cardHeads == null)
+        {
+            var grid = (Grid)pageMain; cardHeads = new Canvas { IsHitTestVisible = false };
+            grid.Children.Insert(grid.Children.IndexOf(F<StackPanel>("Middle")), cardHeads); // over the picture, behind the number
+        }
+        Heads.Put(cardHeads, on ? Heads.Card(g, Banner.TotalText(g).Length) : new List<Head>());
         var bar = F<FrameworkElement>("TitleBar");
         if (on && l.head != null) bar.Resources["Text"] = Theme.Brush(l.head); else bar.Resources.Remove("Text");
         // the title takes its colour from the window, not from the bar, so it gets the light colour itself
@@ -2512,7 +2572,9 @@ public class Program
         var big = F<Image>("CardBigLogo");
         if (!on)
         {
-            count.ClearValue(FrameworkElement.MarginProperty); count.Effect = null; count.RenderTransform = null;
+            count.ClearValue(FrameworkElement.MarginProperty); count.Effect = null; count.RenderTransform = null; count.ClearValue(TextBox.CaretBrushProperty);
+            if (cardNum != null) cardNum.Visibility = Visibility.Collapsed;
+            F<Button>("Plus").Margin = new Thickness(0); F<Button>("Minus").Margin = new Thickness(8, 0, 0, 0); today.Effect = null;
             today.Height = 24; today.ClearValue(TextBlock.FontWeightProperty);
             big.ClearValue(FrameworkElement.WidthProperty); big.Height = 50; big.Margin = new Thickness(14, 0, 0, 8); big.Stretch = Stretch.Uniform;
             big.HorizontalAlignment = HorizontalAlignment.Left; big.VerticalAlignment = VerticalAlignment.Bottom;
@@ -2520,7 +2582,7 @@ public class Program
             return;
         }
         // the number: its baseline at ny, its middle at nx
-        count.FontSize = l.ns * (g.Total > 9999 ? 0.8 : 1);
+        count.FontSize = l.ns * (Banner.TotalText(g).Length > l.shrinkAt ? l.shrink : 1);
         double bl, lh; Look.Line(count.FontFamily, count.FontWeight, count.FontSize, out bl, out lh);
         double top = l.ny - bl, dx = 2 * (l.nx - 170);
         F<Grid>("ArtBox").Height = 0;
@@ -2529,13 +2591,35 @@ public class Program
         count.Foreground = Theme.Brush(l.ink);
         count.Effect = l.glow == null ? null : new DropShadowEffect { Color = Look.C(l.glow), ShadowDepth = 0, BlurRadius = 22, Opacity = 0.9 };
         count.RenderTransformOrigin = new Point(0.5, 0.5); count.RenderTransform = l.skew != 0 ? new SkewTransform(l.skew, 0) : null;
+        // a drawn number lies over the box, which keeps the typing and the cursor
+        if (cardNum == null)
+        {
+            var main = (Grid)pageMain; cardNum = new NumArt { Width = 340, Height = H };
+            main.Children.Insert(main.Children.IndexOf(F<StackPanel>("Middle")) + 1, cardNum);
+            count.TextChanged += delegate { cardNum.Text = count.Text; };
+        }
+        cardNum.Visibility = l.numArt ? Visibility.Visible : Visibility.Collapsed;
+        if (l.numArt)
+        {
+            count.Foreground = Brushes.Transparent; count.CaretBrush = Theme.Brush(l.ink); cardNum.Effect = count.Effect; count.Effect = null;
+            cardNum.Put(l, count.IsKeyboardFocused ? count.Text : Banner.TotalText(g), l.nx, l.ny, l.ns, false, Theme.Brush(l.ink), count.FontFamily);
+        }
+        else count.ClearValue(TextBox.CaretBrushProperty);
         // today: its baseline at ty
-        today.FontSize = 16; today.FontWeight = l.todayBold ? FontWeights.SemiBold : FontWeights.Normal; today.Foreground = Theme.Brush(l.today);
-        double tb, th; Look.Line(today.FontFamily, today.FontWeight, 16, out tb, out th);
+        today.FontSize = l.tsize; today.FontWeight = l.TodayWeight; today.Effect = Look.Hard(l.todayShadow, 1.5); today.Foreground = Theme.Brush(l.today);
+        double tb, th; Look.Line(today.FontFamily, today.FontWeight, l.tsize, out tb, out th);
         double tdx = 2 * (l.tx - 170);
         today.Height = th; today.Margin = new Thickness(Math.Max(0, tdx), l.ty - tb - (top + lh), Math.Max(0, -tdx), 0);
         // the buttons
-        foreach (string n in new[] { "Plus", "Minus" }) F<Button>(n).Style = (Style)win.FindResource("Scene");
+        foreach (string n in new[] { "Plus", "Minus" }) F<Button>(n).Style = (Style)win.FindResource(l.btnW > 0 ? "Drawn" : "Scene");
+        double half = (340 - 2 * l.btnSide) / 2, mx = l.btnX2 - l.btnSide - half; // each button has one half of the row
+        F<Button>("Plus").Margin = new Thickness(0, 0, l.btnW > 0 ? half - l.btnW : 0, 0);
+        F<Button>("Minus").Margin = l.btnW > 0 ? new Thickness(mx, 0, half - mx - l.btnW, 0) : new Thickness(8, 0, 0, 0);
+        if (l.btnW > 0 && btnLook != l.id)
+        {
+            btnLook = l.id;
+            F<Button>("Plus").Tag = Look.Part("plus", l).LoadContent(); F<Button>("Minus").Tag = Look.Part("minus", l).LoadContent();
+        }
         // the mockup has two buttons of the same width, +1 and -1, for every game
         F<Button>("Plus").Content = "+1"; F<ColumnDefinition>("MinusCol").Width = new GridLength(1, GridUnitType.Star);
         var bt = F<Grid>("Buttons"); bt.Height = l.btnH; bt.Margin = new Thickness(l.btnSide, 0, l.btnSide, H - l.btnTop - l.btnH);
@@ -2582,7 +2666,7 @@ public class Program
             auto = !store.AutoOn ? "Off" : Waits(shown) ? "Waiting" : (Counts(shown.Base) ? AutoOf(shown) : AutoState.NoGame).ToString(), status = now,
             style = store.Style, todayWord = Banner.TodayWord(), todayText = Banner.TodayText(shown), lang = Words.En ? "en" : "th",
             show = new { name = store.ShowName, total = store.ShowTotal, today = store.ShowToday, art = store.ShowArt }, opacity = store.BannerOpacity,
-            scene = Look.Of(shown.Look), mark = string.IsNullOrWhiteSpace(shown.Nick) // the places of the 8 newer games; mark: their name may be drawn as text
+            scene = Look.Of(shown.Look), heads = Heads.Banner(Look.Of(shown.Look), shown, store.Style, store.ShowName, store.ShowTotal, store.ShowToday, store.ShowArt), headsLogo = Heads.Logo, mark = string.IsNullOrWhiteSpace(shown.Nick) // the places of the 8 newer games; mark: their name may be drawn as text
         });
     }
 
@@ -2744,6 +2828,12 @@ public class Program
             if (exe.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0) return true;
             string file = Path.GetFileName(exe);
             foreach (var g in GameInfo.All) if (g.Exe != null && string.Equals(Path.GetFileName(g.Exe), file, StringComparison.OrdinalIgnoreCase)) return true;
+            // Minecraft has no program file of its own name in every version; its window has
+            if (new[] { "javaw.exe", "java.exe", "Minecraft.Windows.exe", "ApplicationFrameHost.exe" }.Contains(file, StringComparer.OrdinalIgnoreCase))
+            {
+                var title = new StringBuilder(64); GetWindowText(w, title, 64);
+                if (title.ToString().StartsWith("Minecraft", StringComparison.OrdinalIgnoreCase) && title.ToString().IndexOf("Launcher", StringComparison.OrdinalIgnoreCase) < 0) return true;
+            }
             foreach (var s in store.Seen.Values) if (string.Equals(s, exe, StringComparison.OrdinalIgnoreCase)) return true;
         }
         var c = new StringBuilder(64);

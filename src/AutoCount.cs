@@ -21,9 +21,11 @@ public class MonoReader : IDisposable
     [DllImport("kernel32.dll")] static extern bool ReadProcessMemory(IntPtr h, IntPtr at, byte[] buf, IntPtr size, out IntPtr read);
 
     // Mono layout, 64-bit
-    const int AsmName = 0x10, AsmImage = 0x60, ImgClasses = 0x4D0, HashSize = 0x18, HashTable = 0x20;
+    const int AsmName = 0x10, AsmImage = 0x60, HashSize = 0x18, HashTable = 0x20;
     const int ClsParent = 0x30, ClsName = 0x48, ClsVtSize = 0x5C, ClsFields = 0x98, ClsRuntime = 0xD0, ClsFieldCount = 0x100, ClsNext = 0x108;
-    const int FieldSize = 0x20, FieldName = 0x8, FieldOffset = 0x18, VtMethods = 0x48;
+    const int FieldSize = 0x20, FieldName = 0x8, FieldOffset = 0x18;
+    // these two are different in older Unity versions (Hollow Knight has had both)
+    public static readonly int[] ClassesAt = { 0x4D0, 0x4C0 }, MethodsAt = { 0x48, 0x40 };
 
     readonly IntPtr h;
     public MonoReader(int pid)
@@ -78,7 +80,7 @@ public class MonoReader : IDisposable
     }
 
     // 0 until the game uses the class for the first time
-    public long FindClass(long image, string name)
+    public long FindClass(long image, string name, int ImgClasses)
     {
         int size = Int(image + ImgClasses + HashSize);
         long table = Ptr(image + ImgClasses + HashTable);
@@ -100,7 +102,7 @@ public class MonoReader : IDisposable
             if (Is(Ptr(fields + i * FieldSize + FieldName), field)) return Int(fields + i * FieldSize + FieldOffset);
         return -1;
     }
-    public long Statics(long cls)
+    public long Statics(long cls, int VtMethods)
     {
         long info = Ptr(cls + ClsRuntime), vt = info == 0 ? 0 : Ptr(info + 8);
         return vt == 0 ? 0 : Ptr(vt + VtMethods + Int(cls + ClsVtSize) * 8);
@@ -227,6 +229,61 @@ public class UndertaleWatcher : Watcher
     }
 }
 
+// Celeste writes the number of deaths of each save slot in Saves\<slot>.celeste next to the game: <TotalDeaths>8</TotalDeaths>.
+// It saves at some moments only, so a few deaths can come together, a little late.
+public class CelesteWatcher : Watcher
+{
+    public CelesteWatcher() : base("Celeste") { }
+    class Slot { public DateTime At; public int Known = -1, Before = -1; }
+
+    protected override void Watch(Process game)
+    {
+        string dir = Path.Combine(Path.GetDirectoryName(game.MainModule.FileName), "Saves");
+        var slots = new Dictionary<string, Slot>(StringComparer.OrdinalIgnoreCase);
+        bool first = true;
+        Set(AutoState.Counting);
+        while (!game.HasExited)
+        {
+            string[] files = new string[0];
+            try { if (Directory.Exists(dir)) files = Directory.GetFiles(dir, "*.celeste"); }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
+            foreach (string f in files)
+            {
+                int no;
+                if (!int.TryParse(Path.GetFileNameWithoutExtension(f), NumberStyles.None, CultureInfo.InvariantCulture, out no)) continue; // settings and debug files
+                Slot s;
+                if (!slots.TryGetValue(f, out s)) slots[f] = s = new Slot { Known = first ? -1 : 0 }; // a slot made while the game is open starts at 0
+                DateTime at = File.GetLastWriteTimeUtc(f);
+                if (at == s.At) continue;
+                int now = Read(f);
+                if (now < 0 || now != s.Before) { s.Before = now; continue; } // real only when two reads in a row agree
+                int more = now - s.Known;
+                if (s.Known >= 0 && more > 0 && more <= 500) for (int i = 0; i < more; i++) Death(); // more than that is another save put in its place
+                s.Known = now; s.At = at;
+            }
+            first = false;
+            Thread.Sleep(400);
+        }
+    }
+    // -1 when the file is not whole now
+    public static int Read(string file)
+    {
+        try
+        {
+            using (var f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var r = new StreamReader(f))
+            {
+                string t = r.ReadToEnd(); int v;
+                if (t.IndexOf("</SaveData>", StringComparison.Ordinal) < 0) return -1;
+                var m = System.Text.RegularExpressions.Regex.Match(t, @"<TotalDeaths>(\d{1,8})</TotalDeaths>");
+                return m.Success && int.TryParse(m.Groups[1].Value, out v) ? v : -1;
+            }
+        }
+        catch (IOException) { return -1; }
+        catch (UnauthorizedAccessException) { return -1; }
+    }
+}
+
 // The box of a death screen, from game.json. X, Y, W, H are parts of the game window (0 to 1).
 public class ScreenSpot
 {
@@ -315,9 +372,11 @@ public class ScreenWatcher : Watcher
     }
 }
 
-public class SilksongWatcher : Watcher
+// Hollow Knight and Silksong: the same class of the same maker.
+public class HeroWatcher : Watcher
 {
-    public SilksongWatcher() : base("Hollow Knight Silksong") { }
+    readonly bool search; // try both layouts of Mono, and count only with the one that proves right
+    public HeroWatcher(string process, bool layouts) : base(process) { search = layouts; }
 
     protected override void Watch(Process game)
     {
@@ -326,7 +385,8 @@ public class SilksongWatcher : Watcher
             if (state != AutoState.Failed) Set(AutoState.Linking);
             var since = Stopwatch.StartNew();
             long image = 0, hero = 0, statics = 0;
-            int instance = 0, states = 0, dead = -1, last = -1;
+            int instance = 0, states = 0, dead = -1, last = -1, classes = MonoReader.ClassesAt[0], methods = 0;
+            bool proved = !search;
             while (!game.HasExited)
             {
                 if (dead < 0) // still looking; the classes appear while the game starts and when a save is opened
@@ -339,9 +399,10 @@ public class SilksongWatcher : Watcher
                     }
                     if (image != 0)
                     {
-                        if (hero == 0) hero = m.FindClass(image, "HeroController");
-                        if (hero != 0) statics = m.Statics(hero);
-                        long st = statics == 0 ? 0 : m.FindClass(image, "HeroControllerStates");
+                        foreach (int c in search ? MonoReader.ClassesAt : new[] { classes })
+                            if (hero == 0 && (hero = m.FindClass(image, "HeroController", c)) != 0) classes = c;
+                        if (hero != 0) statics = m.Statics(hero, MonoReader.MethodsAt[0]);
+                        long st = statics == 0 ? 0 : m.FindClass(image, "HeroControllerStates", classes);
                         if (st != 0)
                         {
                             instance = m.Offset(hero, "_instance"); states = m.Offset(hero, "cState"); dead = m.Offset(st, "dead");
@@ -350,10 +411,17 @@ public class SilksongWatcher : Watcher
                     }
                     if (dead < 0) { Thread.Sleep(1000); continue; }
                 }
+                if (!proved) // the object must say that it is a HeroController, or this is not the place
+                {
+                    statics = m.Statics(hero, MonoReader.MethodsAt[methods]);
+                    long o = m.Ptr(statics + instance);
+                    if (o != 0 && m.Ptr(m.Ptr(o)) == hero) proved = true;
+                    else { methods = 1 - methods; Set(AutoState.Linking); Thread.Sleep(500); continue; }
+                }
                 long h = m.Ptr(statics + instance), s = h == 0 ? 0 : m.Ptr(h + states);
                 int now = s == 0 ? -1 : m.Byte(s + dead);
                 if (now != 0 && now != 1) now = -1; // no hero: main menu or loading
-                // The game keeps "dead" on for seconds, until Hornet stands up again. Only the change counts.
+                // The game keeps "dead" on for seconds, until the hero stands up again. Only the change counts.
                 if (last == 0 && now == 1) { Death(); }
                 last = now;
                 Set(now < 0 ? AutoState.Linking : AutoState.Counting);

@@ -22,7 +22,7 @@ public static class GameArt
     public static BitmapSource Logo(string id) { return Load(LogoFile(id)); }
     public static BitmapSource Icon(string id) { return Load(IconFile(id)); }
     public static void Forget() { lock (loaded) loaded.Clear(); }
-    static BitmapSource Load(string file)
+    public static BitmapSource Load(string file)
     {
         lock (loaded)
         {
@@ -50,6 +50,12 @@ public static class GameArt
         bool any = false;
         foreach (var g in GameInfo.All)
         {
+            if (g.Id == "minecraft" && !File.Exists(IconFile(g.Id))) // from its launcher on this computer
+            {
+                byte[] raw = LauncherIcon();
+                try { if (raw != null) Directory.CreateDirectory(dir); } catch (Exception) { return any; }
+                if (raw != null && Save(raw, IconFile(g.Id), true)) any = true;
+            }
             if (string.IsNullOrEmpty(g.SteamId)) continue;
             try { Directory.CreateDirectory(dir); } catch (Exception) { return any; }
             if (!File.Exists(LogoFile(g.Id)))
@@ -65,6 +71,18 @@ public static class GameArt
             }
         }
         return any;
+    }
+    static byte[] LauncherIcon()
+    {
+        foreach (string at in Library.StoreApps("Microsoft.4297127D64EC6_").Concat(Library.StoreApps("Microsoft.MinecraftUWP_")))
+            try
+            {
+                var f = Directory.GetFiles(at, "*Logo*.png", SearchOption.AllDirectories).Where(x => Regex.IsMatch(Path.GetFileName(x), @"^(SmallLogo|Square44x44Logo|Logo)\..*targetsize-\d+", RegexOptions.IgnoreCase) && x.IndexOf("contrast", StringComparison.OrdinalIgnoreCase) < 0)
+                    .OrderByDescending(x => new FileInfo(x).Length).FirstOrDefault();
+                if (f != null) return File.ReadAllBytes(f);
+            }
+            catch (Exception) { } // not readable: the plain picture shows
+        return null;
     }
     static string Cache(string appId)
     {
@@ -95,7 +113,7 @@ public static class GameArt
         }
         catch (Exception) { return null; }
     }
-    static byte[] Download(string url)
+    public static byte[] Download(string url)
     {
         if ((Environment.GetEnvironmentVariable("GAMECOUNTING_STEAM") ?? Environment.GetEnvironmentVariable("DEATHCOUNT_STEAM")) != null) return null; // the tests stay offline
         try
