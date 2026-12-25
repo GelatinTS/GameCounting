@@ -48,7 +48,14 @@ public static class GameArt
     public static bool FetchAll()
     {
         bool any = false;
-        foreach (var g in GameInfo.All)
+        foreach (var g in GameInfo.All) any |= Fetch(g);
+        return any;
+    }
+    // One game. Its lock: the start of the program and a download in the list can want the same files at the same time.
+    public static bool Fetch(GameInfo g)
+    {
+        bool any = false;
+        lock (g)
         {
             if (g.Id == "minecraft" && !File.Exists(IconFile(g.Id))) // from its launcher on this computer
             {
@@ -56,7 +63,7 @@ public static class GameArt
                 try { if (raw != null) Directory.CreateDirectory(dir); } catch (Exception) { return any; }
                 if (raw != null && Save(raw, IconFile(g.Id), true)) any = true;
             }
-            if (string.IsNullOrEmpty(g.SteamId)) continue;
+            if (string.IsNullOrEmpty(g.SteamId)) return any;
             try { Directory.CreateDirectory(dir); } catch (Exception) { return any; }
             if (!File.Exists(LogoFile(g.Id)))
             {

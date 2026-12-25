@@ -9,6 +9,9 @@
 - The number lives in `AssemblyVersion` in `src/App.cs` (the General tab shows it as vX.Y.Z).
 - Versions are always written with a `v` in front. When the last number is 0 it is left out: v0.26, then v0.26.1.
 
+## v0.26.2
+- Cuphead theme: the heads of Cuphead, Mugman and Ms. Chalice are made while the game downloads, so they are there as soon as the bar is full. The bar now follows the real work
+
 ## v0.26.1
 - Six new games, each with its own theme on the card, the banner and the OBS page: Hollow Knight, Celeste, Cuphead, Dead Cells, Monster Hunter Wilds and Minecraft
 - Hollow Knight and Celeste are counted automatically; the other four use the hotkeys

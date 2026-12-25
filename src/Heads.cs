@@ -9,7 +9,7 @@ using System.Security.Cryptography;
 using System.Threading;
 
 // The heads of the characters in the Cuphead theme: Cuphead and Mugman, or Ms. Chalice in the DLC (which also turns to snow).
-// The characters belong to Studio MDHR, so no picture of them is in this program or its source. Once, in the background, the program
+// The characters belong to Studio MDHR, so no picture of them is in this program or its source. Once, while the game is downloaded in the list, the program
 // loads two store pictures from Steam and cuts the heads out of them into the same folder as the logos. When that is not possible
 // (offline, or Steam changed a picture), or when the switch in the settings is off, the theme is the one without characters.
 public class Head { public string src; public double x, y, w, h, rot; } // x: middle, y: bottom, rot: degrees around that point
@@ -77,21 +77,28 @@ public static class Heads
     const string MainUrl = "https://cdn.cloudflare.steamstatic.com/steam/apps/268910/library_600x900_2x.jpg", MainSum = "68c582698706f01628d53b03e19c501df53bc8a4f8a0f9700339f5f751663a56";
     const string DlcUrl = "https://cdn.cloudflare.steamstatic.com/steam/apps/1117850/capsule_616x353.jpg", DlcSum = "edcfc3c56c793face84d3e25ed389ed24871857de6bc996a685213db7e2c084f";
 
-    // Background thread. True when something new was saved.
-    public static bool Fetch()
+    static readonly object making = new object();
+    // Background thread. True when something new was saved. step: how far it is, 0 to 1.
+    public static bool Fetch(Action<double> step)
+    {
+        lock (making) return Make(step);
+    }
+    static bool Make(Action<double> step)
     {
         bool any = false;
         try
         {
-            Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
             if (!File.Exists(FileOf("cup")) || !File.Exists(FileOf("mug")))
             {
                 byte[] raw = Source(MainUrl, MainSum);
-                if (raw != null) { Save(Cup(raw), "cup"); Save(Mug(raw), "mug"); any = true; }
+                step(0.15);
+                if (raw != null) { Save(Cup(raw), "cup"); step(0.4); Save(Mug(raw), "mug"); any = true; }
             }
+            step(0.65);
             if (!File.Exists(FileOf("chalice")))
             {
                 byte[] raw = Source(DlcUrl, DlcSum);
+                step(0.8);
                 if (raw != null) { Save(Chalice(raw), "chalice"); any = true; }
             }
         }

@@ -23,7 +23,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Game Counting")]
-[assembly: AssemblyVersion("0.26.1.0")] // the general settings show the first three numbers; how to count it: CHANGELOG.md
+[assembly: AssemblyVersion("0.26.2.0")] // the general settings show the first three numbers; how to count it: CHANGELOG.md
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 // Every text of the program, in Thai and English. Texts with a key are for the XAML files ({DynamicResource tBack}).
@@ -853,10 +853,12 @@ public class Program
             files["/fonts/" + f + ".ttf"] = ReadAll(Application.GetResourceStream(new Uri("pack://application:,,,/fonts/" + f + ".ttf")).Stream);
         ServeLogos();
         Action newArt = delegate { GameArt.Forget(); ServeLogos(); FillList(); Refresh(); };
+        bool heads = store.Packs.Contains(Heads.Game); // they come with the download of the game (PackWork); here only when that could not get them
         new Thread(delegate ()
         {
+            Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
             if (GameArt.FetchAll()) win.Dispatcher.BeginInvoke(newArt);
-            if (Heads.Fetch()) win.Dispatcher.BeginInvoke(newArt); // after the logos, because it takes a few seconds the first time
+            if (heads && Heads.Fetch(delegate { })) win.Dispatcher.BeginInvoke(newArt);
         }) { IsBackground = true }.Start();
         server = new ObsServer(files);
         bool served = server.Start(store.Port);
@@ -1344,7 +1346,8 @@ public class Program
     // Counting kinds belong to the game; a DLC counts with its game.
     bool Counted(Game g) { return store.Find(g.Base).Counters.Contains("death"); }
     // The pack of a built-in game: it must be downloaded before the game can do anything. A DLC uses the pack of its game; the user's own games need none.
-    // For now the download is make-believe (there is no place on GitHub yet): it takes a moment and cannot fail.
+    // The themes are in the program. The download gets the pictures from Steam (logo, icon, the heads of Cuphead), so the game is complete
+    // when it opens. A picture that does not come never stops the download: the theme shows without it.
     bool Ready(Game g) { return !g.Auto || store.Packs.Contains(g.Base); }
     // A downloaded theme comes ready: every kind of counting that works is added at once (Death Count now; Playtime and Day Count when they come).
     // Death Count is the one on the banner, as the banner shows one at a time.
@@ -1714,10 +1717,36 @@ public class Program
         end.Start();
     }
     // A theme download: the whole row of the game is a progress bar. The empty track shows at once over the whole row,
-    // the fill grows from the left at a steady pace, and the % sits at the right end. ms: the least time it shows (the download is not real yet).
-    const int PackTime = 100; // the least time the bar shows (0.1 s); a real download takes its own time, so the pretend one uses the least
-    void RowLoad(Button row, Grid line, Grid pack, Action done, int ms)
+    // the fill grows from the left, and the % sits at the right end. ms: the least time it shows; it is full only when the work is done.
+    const int PackTime = 100; // the least time the bar shows (0.1 s), when every picture is here already
+    class PackWork { public double At, Shown; public bool Done; } // At: how far the work is, Shown: how far the bar is
+    readonly Dictionary<string, PackWork> getting = new Dictionary<string, PackWork>(); // the downloads that run now, by game id
+    PackWork StartPack(string id)
     {
+        var w = getting[id] = new PackWork();
+        new Thread(delegate ()
+        {
+            try
+            {
+                var g = GameInfo.Of(id);
+                if (g != null) GameArt.Fetch(g);
+                if (id == Heads.Game) { w.At = 0.1; Heads.Fetch(p => w.At = 0.1 + 0.9 * p); }
+            }
+            catch (Exception) { } // the game opens without its pictures
+            win.Dispatcher.BeginInvoke(new Action(delegate { w.Done = true; }));
+        }) { IsBackground = true }.Start();
+        return w;
+    }
+    // The list was filled again while a game downloads: its new row goes on with the same bar.
+    void KeepLoading(Button row, Grid line, Grid pack, string id)
+    {
+        if (getting.ContainsKey(id)) row.Loaded += delegate { if (row.IsEnabled && getting.ContainsKey(id)) RowLoad(row, line, pack, id, null, PackTime); };
+    }
+    // done: null for a row that only shows a download that runs already
+    void RowLoad(Button row, Grid line, Grid pack, string id, Action done, int ms)
+    {
+        PackWork work;
+        if (!getting.TryGetValue(id, out work)) work = StartPack(id); else done = null;
         row.IsEnabled = false; row.Opacity = 1;
         row.Background = Brushes.Transparent; // the bar is the colour now, not the band of the mouse
         if (pack != null && Grid.GetColumn(pack) == 2) pack.Visibility = Visibility.Hidden; // the download box at the right: the % takes its place
@@ -1738,12 +1767,15 @@ public class Program
         var tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(15) };
         tick.Tick += delegate
         {
-            double f = Math.Min(1, clock.ElapsedMilliseconds / time);
+            // the row that started it moves the bar; it keeps moving a little inside a step, and never goes back
+            if (done != null) work.Shown = work.Done ? Math.Min(clock.ElapsedMilliseconds / time, Math.Min(1, work.Shown + 0.15)) : work.Shown + Math.Max(0, Math.Min(0.95, work.At + 0.2) - work.Shown) * 0.03;
+            double f = work.Shown;
             fill.Width = full * f; pct.Text = (int)Math.Round(f * 100) + "%";
             if (f < 1) return;
             tick.Stop();
+            if (done == null) return;
             var end = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; // a short look at the full bar
-            end.Tick += delegate { end.Stop(); done(); };
+            end.Tick += delegate { end.Stop(); getting.Remove(id); GameArt.Forget(); ServeLogos(); done(); };
             end.Start();
         };
         tick.Start();
@@ -1810,7 +1842,8 @@ public class Program
         if (pack != null)
         {
             System.Windows.Automation.AutomationProperties.SetHelpText(b, Words.Of("ยังไม่ได้โหลด กดเพื่อโหลดแล้วเพิ่ม", "Not downloaded, press to download and add"));
-            b.Click += delegate { RowLoad(b, line, pack, delegate { GetPack(g); AddDeath(g, true); }, PackTime); };
+            b.Click += delegate { RowLoad(b, line, pack, g.Base, delegate { GetPack(g); FillList(); AddDeath(g, true); }, PackTime); };
+            KeepLoading(b, line, pack, g.Base);
         }
         else b.Click += delegate { AddDeath(g, true); };
         return b;
@@ -2371,7 +2404,8 @@ public class Program
             Grid pack;
             if (here) { pack = PackBox(pick, out packIcon); Grid.SetColumn(pack, 2); line.Children.Add(pack); } // installed: the download button, like a number box
             else { pack = HoverPack(pick, tile, note, out packIcon); line.Children.Add(pack); } // not installed: a faint download arrow over the logo, under the mouse
-            Action download = delegate { if (pick.IsEnabled) RowLoad(pick, line, pack, delegate { GetPack(g); FillList(); Refresh(); Opened(g); }, PackTime); }; // the whole row fills like a bar
+            Action download = delegate { if (pick.IsEnabled) RowLoad(pick, line, pack, g.Base, delegate { GetPack(g); FillList(); Refresh(); Opened(g); }, PackTime); }; // the whole row fills like a bar
+            KeepLoading(pick, line, pack, g.Base);
             packGet[g.Base] = download; // its DLC rows download through it
             var only = new ContextMenu { Style = (Style)win.FindResource("Menu") };
             var get = new MenuItem { Header = Words.Of("ดาวน์โหลด", "Download"), Style = (Style)win.FindResource("MenuRow"), Foreground = Theme.Brush("#8FD3E6") };
